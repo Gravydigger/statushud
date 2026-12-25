@@ -67,7 +67,7 @@ public class StatusHudConfigGui : GuiDialog
         string[] optionsValue = [];
         string[] optionsName = [];
 
-        StatusHudElement element = (StatusHudElement)Activator.CreateInstance(StatusHudSystem.ElementTypes[selectedElementName], system);
+        StatusHudElement element = system.InstantiateElement(selectedElementName);
 
         // Create Config Buttons
         ElementBounds saveButtonBounds = ElementBounds.Fixed(0, 0, 100, 23).WithFixedPadding(10, 4);
@@ -75,35 +75,50 @@ public class StatusHudConfigGui : GuiDialog
         ElementBounds restoreButtonBounds = saveButtonBounds.FlatCopy().FixedRightOf(defaultButtonBounds, horizOffset);
 
         // Create Number Inputs
-        ElementBounds elementScaleTextBounds = ElementBounds.Fixed(0, 0, 150, 30).FixedUnder(saveButtonBounds, vertOffset * 1.5f);
-        ElementBounds elementScaleInputBounds = ElementBounds.Fixed(0, elementScaleTextBounds.fixedY, 205, 30).WithAlignment(EnumDialogArea.RightFixed);
+        ElementBounds elementScaleTextBounds =
+            ElementBounds.Fixed(0, 0, 150, 30).FixedUnder(saveButtonBounds, vertOffset * 1.5f);
+        ElementBounds elementScaleInputBounds = ElementBounds.Fixed(0, elementScaleTextBounds.fixedY, 205, 30)
+            .WithAlignment(EnumDialogArea.RightFixed);
 
         // Create Show Hidden Button
-        ElementBounds showHiddenButtonBounds = ElementBounds.Fixed(0, 0, 350, 23).WithFixedPadding(10, 4).FixedUnder(elementScaleTextBounds, vertOffset)
+        ElementBounds showHiddenButtonBounds = ElementBounds.Fixed(0, 0, 350, 23).WithFixedPadding(10, 4)
+            .FixedUnder(elementScaleTextBounds, vertOffset)
             .WithAlignment(EnumDialogArea.CenterFixed);
 
         // Create Drop Down for Selecting Elements
-        ElementBounds moveElementTextBounds = ElementBounds.Fixed(0, 0, 350, 23).WithAlignment(EnumDialogArea.CenterFixed)
+        ElementBounds moveElementTextBounds = ElementBounds.Fixed(0, 0, 350, 23)
+            .WithAlignment(EnumDialogArea.CenterFixed)
             .FixedUnder(showHiddenButtonBounds, vertOffset * 1.25f);
-        ElementBounds moveElementDropdownBounds = ElementBounds.Fixed(0, 0, 370, 25).FixedUnder(moveElementTextBounds, vertOffset * 1.25f)
+        ElementBounds moveElementDropdownBounds = ElementBounds.Fixed(0, 0, 370, 25)
+            .FixedUnder(moveElementTextBounds, vertOffset * 1.25f)
             .WithAlignment(EnumDialogArea.CenterFixed);
 
         // Create Selected Element Buttons
         ElementBounds enableElementButtonBounds = ElementBounds.Fixed(0, 0, 120, 23).WithFixedPadding(10, 4);
-        ElementBounds alignElementDropdownBounds = ElementBounds.Fixed(0, 0, 205, 30).FixedRightOf(enableElementButtonBounds, horizOffset);
+        ElementBounds alignElementDropdownBounds =
+            ElementBounds.Fixed(0, 0, 205, 30).FixedRightOf(enableElementButtonBounds, horizOffset);
 
-        ElementBounds xPosTextBounds = ElementBounds.Fixed(0, 0, 150, 30).FixedUnder(enableElementButtonBounds, vertOffset * 1.5f);
-        ElementBounds xPosInputBounds = ElementBounds.Fixed(0, xPosTextBounds.fixedY, 205, 30).WithAlignment(EnumDialogArea.RightFixed);
+        ElementBounds xPosTextBounds =
+            ElementBounds.Fixed(0, 0, 150, 30).FixedUnder(enableElementButtonBounds, vertOffset * 1.5f);
+        ElementBounds xPosInputBounds = ElementBounds.Fixed(0, xPosTextBounds.fixedY, 205, 30)
+            .WithAlignment(EnumDialogArea.RightFixed);
         ElementBounds yPosTextBounds = ElementBounds.Fixed(0, 0, 150, 30).FixedUnder(xPosInputBounds, vertOffset / 2);
-        ElementBounds yPosInputBounds = ElementBounds.Fixed(0, yPosTextBounds.fixedY, 205, 30).WithAlignment(EnumDialogArea.RightFixed);
+        ElementBounds yPosInputBounds = ElementBounds.Fixed(0, yPosTextBounds.fixedY, 205, 30)
+            .WithAlignment(EnumDialogArea.RightFixed);
 
-        ElementBounds textAlignTextBounds = ElementBounds.Fixed(0, 0, 150, 30).FixedUnder(yPosTextBounds, vertOffset / 2);
-        ElementBounds textAlignInputBounds = ElementBounds.Fixed(0, textAlignTextBounds.fixedY, 205, 30).WithAlignment(EnumDialogArea.RightFixed);
-        ElementBounds textAlignOffsetTextBounds = ElementBounds.Fixed(0, 0, 150, 30).FixedUnder(textAlignTextBounds, vertOffset / 2);
-        ElementBounds textAlignOffsetInputBounds = ElementBounds.Fixed(0, textAlignOffsetTextBounds.fixedY, 205, 30).WithAlignment(EnumDialogArea.RightFixed);
+        ElementBounds textAlignTextBounds =
+            ElementBounds.Fixed(0, 0, 150, 30).FixedUnder(yPosTextBounds, vertOffset / 2);
+        ElementBounds textAlignInputBounds = ElementBounds.Fixed(0, textAlignTextBounds.fixedY, 205, 30)
+            .WithAlignment(EnumDialogArea.RightFixed);
+        ElementBounds textAlignOffsetTextBounds =
+            ElementBounds.Fixed(0, 0, 150, 30).FixedUnder(textAlignTextBounds, vertOffset / 2);
+        ElementBounds textAlignOffsetInputBounds = ElementBounds.Fixed(0, textAlignOffsetTextBounds.fixedY, 205, 30)
+            .WithAlignment(EnumDialogArea.RightFixed);
 
-        ElementBounds optionalConfigTextBounds = ElementBounds.Fixed(0, 0, 150, 30).FixedUnder(textAlignOffsetTextBounds, vertOffset / 2);
-        ElementBounds optionalConfigDropdownBounds = ElementBounds.Fixed(0, optionalConfigTextBounds.fixedY, 205, 30).WithAlignment(EnumDialogArea.RightFixed);
+        ElementBounds optionalConfigTextBounds =
+            ElementBounds.Fixed(0, 0, 150, 30).FixedUnder(textAlignOffsetTextBounds, vertOffset / 2);
+        ElementBounds optionalConfigDropdownBounds = ElementBounds.Fixed(0, optionalConfigTextBounds.fixedY, 205, 30)
+            .WithAlignment(EnumDialogArea.RightFixed);
 
         // Create Element Editing Group
         ElementBounds editingBounds = ElementBounds.Fill.WithFixedPadding(10);
@@ -111,13 +126,16 @@ public class StatusHudConfigGui : GuiDialog
 
         if (element == null || element.ElementOption == "" || element.ElementOptionList == null)
         {
-            editingBounds.WithChildren(enableElementButtonBounds, alignElementDropdownBounds, xPosInputBounds, xPosInputBounds, yPosTextBounds, yPosInputBounds,
+            editingBounds.WithChildren(enableElementButtonBounds, alignElementDropdownBounds, xPosInputBounds,
+                xPosInputBounds, yPosTextBounds, yPosInputBounds,
                 textAlignTextBounds, textAlignInputBounds, textAlignOffsetTextBounds, textAlignOffsetInputBounds);
         }
         else
         {
-            editingBounds.WithChildren(enableElementButtonBounds, alignElementDropdownBounds, xPosInputBounds, xPosInputBounds, yPosTextBounds, yPosInputBounds,
-                textAlignTextBounds, textAlignInputBounds, textAlignOffsetTextBounds, textAlignOffsetInputBounds, optionalConfigTextBounds,
+            editingBounds.WithChildren(enableElementButtonBounds, alignElementDropdownBounds, xPosInputBounds,
+                xPosInputBounds, yPosTextBounds, yPosInputBounds,
+                textAlignTextBounds, textAlignInputBounds, textAlignOffsetTextBounds, textAlignOffsetInputBounds,
+                optionalConfigTextBounds,
                 optionalConfigDropdownBounds);
 
             string elementName = element.ElementName;
@@ -145,14 +163,16 @@ public class StatusHudConfigGui : GuiDialog
         element?.Dispose();
 
         // Create Element Editing Group Background
-        ElementBounds editingBgBounds = ElementBounds.Fill.FixedUnder(moveElementDropdownBounds, vertOffset / 2).WithAlignment(EnumDialogArea.CenterFixed);
+        ElementBounds editingBgBounds = ElementBounds.Fill.FixedUnder(moveElementDropdownBounds, vertOffset / 2)
+            .WithAlignment(EnumDialogArea.CenterFixed);
         editingBgBounds.BothSizing = ElementSizing.FitToChildren;
         editingBgBounds.WithChildren(editingBounds);
 
         // Add padding around all elementBounds, and shift so is below titlebar
         ElementBounds bgBounds = ElementBounds.Fill.WithFixedPadding(GuiStyle.ElementToDialogPadding);
         bgBounds.BothSizing = ElementSizing.FitToChildren;
-        bgBounds.WithChildren(saveButtonBounds, defaultButtonBounds, restoreButtonBounds, elementScaleTextBounds, elementScaleInputBounds,
+        bgBounds.WithChildren(saveButtonBounds, defaultButtonBounds, restoreButtonBounds, elementScaleTextBounds,
+            elementScaleInputBounds,
             showHiddenButtonBounds,
             moveElementDropdownBounds, editingBgBounds);
         bgBounds.fixedOffsetY = titleBarHeight;
@@ -170,17 +190,24 @@ public class StatusHudConfigGui : GuiDialog
                 .AddButton(Lang.Get("statushudcont:Save"), OnSave, saveButtonBounds)
                 .AddButton(Lang.Get("statushudcont:Default"), OnDefault, defaultButtonBounds)
                 .AddButton(Lang.Get("statushudcont:Restore"), OnRestore, restoreButtonBounds)
-                .AddStaticTextAutoFontSize(Lang.Get("statushudcont:Element Scale"), CairoFont.WhiteSmallishText(), elementScaleTextBounds)
+                .AddStaticTextAutoFontSize(Lang.Get("statushudcont:Element Scale"), CairoFont.WhiteSmallishText(),
+                    elementScaleTextBounds)
                 .AddNumberInput(elementScaleInputBounds, OnElementScale, key: "shud-elementscale")
-                .AddToggleButton(Lang.Get("statushudcont:Show Hidden Elements"), CairoFont.ButtonText(), OnHidden, showHiddenButtonBounds, "shud-hidden")
-                .AddStaticText(Lang.Get("statushudcont:Edit Element"), CairoFont.ButtonText(), EnumTextOrientation.Center, moveElementTextBounds)
-                .AddDropDown(elementNames, translatedElementNames, selectedElementIndex, OnElementChange, moveElementDropdownBounds)
-                .AddAutoSizeHoverText(Lang.Get($"statushudcont:{selectedElementName}-desc"), CairoFont.WhiteSmallText(), tooltipLength,
+                .AddToggleButton(Lang.Get("statushudcont:Show Hidden Elements"), CairoFont.ButtonText(), OnHidden,
+                    showHiddenButtonBounds, "shud-hidden")
+                .AddStaticText(Lang.Get("statushudcont:Edit Element"), CairoFont.ButtonText(),
+                    EnumTextOrientation.Center, moveElementTextBounds)
+                .AddDropDown(elementNames, translatedElementNames, selectedElementIndex, OnElementChange,
+                    moveElementDropdownBounds)
+                .AddAutoSizeHoverText(Lang.Get($"statushudcont:{selectedElementName}-desc"), CairoFont.WhiteSmallText(),
+                    tooltipLength,
                     moveElementDropdownBounds.FlatCopy())
                 .BeginChildElements(editingBgBounds)
                 .BeginChildElements(editingBounds)
-                .AddToggleButton(Lang.Get("statushudcont:Enable"), CairoFont.ButtonText(), OnEnable, enableElementButtonBounds, "shud-enablebutton")
-                .AddDropDown(Enum.GetNames(typeof(HudAlign)), translatedHudAlign, 4, OnAlignChange, alignElementDropdownBounds, "shud-align")
+                .AddToggleButton(Lang.Get("statushudcont:Enable"), CairoFont.ButtonText(), OnEnable,
+                    enableElementButtonBounds, "shud-enablebutton")
+                .AddDropDown(Enum.GetNames(typeof(HudAlign)), translatedHudAlign, 4, OnAlignChange,
+                    alignElementDropdownBounds, "shud-align")
                 .AddStaticText(Lang.Get("statushudcont:X Position"), CairoFont.WhiteSmallishText(), xPosTextBounds)
                 .AddNumberInput(xPosInputBounds, OnXPos, key: "shud-xpos")
                 .AddStaticText(Lang.Get("statushudcont:Y Position"), CairoFont.WhiteSmallishText(), yPosTextBounds)
@@ -188,12 +215,15 @@ public class StatusHudConfigGui : GuiDialog
                 .AddStaticText(Lang.Get("statushudcont:Alignment"), CairoFont.WhiteSmallishText(), textAlignTextBounds)
                 .AddDropDown(Enum.GetNames(typeof(StatusHudPos.TextAlign)), translatedTextAlign, 0, OnTextAlignChange,
                     textAlignInputBounds, "shud-textalign")
-                .AddStaticText(Lang.Get("statushudcont:Offset"), CairoFont.WhiteSmallishText(), textAlignOffsetTextBounds)
+                .AddStaticText(Lang.Get("statushudcont:Offset"), CairoFont.WhiteSmallishText(),
+                    textAlignOffsetTextBounds)
                 .AddNumberInput(textAlignOffsetInputBounds, OnTextAlignOffsetChange, key: "shud-textalignoffset")
                 .AddIf(optionsValue.Length > 0)
                 .AddStaticText(optionsText, CairoFont.WhiteSmallishText(), optionalConfigTextBounds)
-                .AddDropDown(optionsValue, optionsName, optionIndex, OnOptionalConfig, optionalConfigDropdownBounds, "shud-options")
-                .AddAutoSizeHoverText(optionsTooltip, CairoFont.WhiteSmallText(), tooltipLength, optionalConfigDropdownBounds.FlatCopy())
+                .AddDropDown(optionsValue, optionsName, optionIndex, OnOptionalConfig, optionalConfigDropdownBounds,
+                    "shud-options")
+                .AddAutoSizeHoverText(optionsTooltip, CairoFont.WhiteSmallText(), tooltipLength,
+                    optionalConfigDropdownBounds.FlatCopy())
                 .EndIf()
                 .EndChildElements()
                 .EndChildElements()
@@ -383,12 +413,14 @@ public class StatusHudConfigGui : GuiDialog
 
         if (Enum.TryParse(name, out StatusHudPos.TextAlign textAlign))
         {
-            element.SetPos(element.pos.horizAlign, element.pos.x, element.pos.vertAlign, element.pos.y, textAlign, element.pos.textAlignOffset);
+            element.SetPos(element.pos.horizAlign, element.pos.x, element.pos.vertAlign, element.pos.y, textAlign,
+                element.pos.textAlignOffset);
             capi.Logger.Debug(StatusHudSystem.PrintModName($"Element text alignment changed to {name}"));
         }
         else
         {
-            system.capi.Logger.Debug(StatusHudSystem.PrintModName($"Could not parse element {name} into an text alignment"));
+            system.capi.Logger.Debug(
+                StatusHudSystem.PrintModName($"Could not parse element {name} into an text alignment"));
         }
     }
 
@@ -422,32 +454,41 @@ public class StatusHudConfigGui : GuiDialog
         switch (align)
         {
             case HudAlign.TopLeft:
-                pos = new Tuple<StatusHudPos.VertAlign, StatusHudPos.HorizAlign>(StatusHudPos.VertAlign.Top, StatusHudPos.HorizAlign.Left);
+                pos = new Tuple<StatusHudPos.VertAlign, StatusHudPos.HorizAlign>(StatusHudPos.VertAlign.Top,
+                    StatusHudPos.HorizAlign.Left);
                 break;
             case HudAlign.TopCenter:
-                pos = new Tuple<StatusHudPos.VertAlign, StatusHudPos.HorizAlign>(StatusHudPos.VertAlign.Top, StatusHudPos.HorizAlign.Center);
+                pos = new Tuple<StatusHudPos.VertAlign, StatusHudPos.HorizAlign>(StatusHudPos.VertAlign.Top,
+                    StatusHudPos.HorizAlign.Center);
                 break;
             case HudAlign.TopRight:
-                pos = new Tuple<StatusHudPos.VertAlign, StatusHudPos.HorizAlign>(StatusHudPos.VertAlign.Top, StatusHudPos.HorizAlign.Right);
+                pos = new Tuple<StatusHudPos.VertAlign, StatusHudPos.HorizAlign>(StatusHudPos.VertAlign.Top,
+                    StatusHudPos.HorizAlign.Right);
                 break;
             case HudAlign.CenterLeft:
-                pos = new Tuple<StatusHudPos.VertAlign, StatusHudPos.HorizAlign>(StatusHudPos.VertAlign.Middle, StatusHudPos.HorizAlign.Left);
+                pos = new Tuple<StatusHudPos.VertAlign, StatusHudPos.HorizAlign>(StatusHudPos.VertAlign.Middle,
+                    StatusHudPos.HorizAlign.Left);
                 break;
             case HudAlign.CenterRight:
-                pos = new Tuple<StatusHudPos.VertAlign, StatusHudPos.HorizAlign>(StatusHudPos.VertAlign.Middle, StatusHudPos.HorizAlign.Right);
+                pos = new Tuple<StatusHudPos.VertAlign, StatusHudPos.HorizAlign>(StatusHudPos.VertAlign.Middle,
+                    StatusHudPos.HorizAlign.Right);
                 break;
             case HudAlign.BottomLeft:
-                pos = new Tuple<StatusHudPos.VertAlign, StatusHudPos.HorizAlign>(StatusHudPos.VertAlign.Bottom, StatusHudPos.HorizAlign.Left);
+                pos = new Tuple<StatusHudPos.VertAlign, StatusHudPos.HorizAlign>(StatusHudPos.VertAlign.Bottom,
+                    StatusHudPos.HorizAlign.Left);
                 break;
             case HudAlign.BottomCenter:
-                pos = new Tuple<StatusHudPos.VertAlign, StatusHudPos.HorizAlign>(StatusHudPos.VertAlign.Bottom, StatusHudPos.HorizAlign.Center);
+                pos = new Tuple<StatusHudPos.VertAlign, StatusHudPos.HorizAlign>(StatusHudPos.VertAlign.Bottom,
+                    StatusHudPos.HorizAlign.Center);
                 break;
             case HudAlign.BottomRight:
-                pos = new Tuple<StatusHudPos.VertAlign, StatusHudPos.HorizAlign>(StatusHudPos.VertAlign.Bottom, StatusHudPos.HorizAlign.Right);
+                pos = new Tuple<StatusHudPos.VertAlign, StatusHudPos.HorizAlign>(StatusHudPos.VertAlign.Bottom,
+                    StatusHudPos.HorizAlign.Right);
                 break;
             case HudAlign.CenterCenter:
             default:
-                pos = new Tuple<StatusHudPos.VertAlign, StatusHudPos.HorizAlign>(StatusHudPos.VertAlign.Middle, StatusHudPos.HorizAlign.Center);
+                pos = new Tuple<StatusHudPos.VertAlign, StatusHudPos.HorizAlign>(StatusHudPos.VertAlign.Middle,
+                    StatusHudPos.HorizAlign.Center);
                 break;
         }
         return pos;
@@ -471,7 +512,7 @@ public class StatusHudConfigGui : GuiDialog
     {
         if (on)
         {
-            StatusHudElement element = system.Set(StatusHudSystem.ElementTypes[selectedElementName]);
+            StatusHudElement element = system.Set(selectedElementName);
 
             int x = SingleComposer.GetTextInput("shud-xpos").GetText().ToInt();
             int y = SingleComposer.GetTextInput("shud-ypos").GetText().ToInt();
@@ -485,7 +526,7 @@ public class StatusHudConfigGui : GuiDialog
         }
         else
         {
-            system.Unset(StatusHudSystem.ElementTypes[selectedElementName]);
+            system.Unset(selectedElementName);
             capi.ShowChatMessage(StatusHudSystem.PrintModName(Lang.Get("statushudcont:Element {0} removed",
                 Lang.Get($"statushudcont:{selectedElementName}-name"))));
             capi.Logger.Debug(StatusHudSystem.PrintModName($"Element {selectedElementName} removed"));

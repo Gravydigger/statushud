@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using System.Reflection;
 using System.Text.Json;
 using Vintagestory.API.Config;
 
@@ -36,8 +35,8 @@ public class StatusHudConfigElementV3(string name, int x, int y, int halign, int
 
 public class StatusHudConfig
 {
-    public IList<StatusHudConfigElement> elements = [];
     public float elementScale = 1;
+    public IList<StatusHudConfigElement> elements = [];
     public bool showHidden;
     public int version;
 }
@@ -145,7 +144,7 @@ internal class StatusHudConfigManager
     {
         foreach (StatusHudConfigElement configElement in Config.elements)
         {
-            StatusHudElement element = system.Set(Type.GetType(configElement.name));
+            StatusHudElement element = system.Set(configElement.name);
 
             if (element == null)
             {
@@ -165,18 +164,22 @@ internal class StatusHudConfigManager
     {
         Config.elements.Clear();
 
-        string statusHudAssemblyName = Assembly.GetExecutingAssembly().GetName().Name;
-
         foreach (StatusHudElement element in system.elements)
         {
-            string configElementName = element.GetType().FullName;
+            string configElementName;
 
-            // If a custom element is being used, add the assembly name. Otherwise, ignore it to keep config looking clean.
-            // (yes, I know I could have used `element.GetType().AssemblyQualifiedName` but where is the fun in that?)
-            if (element.GetType().Assembly.GetName().Name != statusHudAssemblyName)
+            // If a custom element is being used, add the assembly name manually.
+            if (element.GetType() == typeof(StatusHudModStubElement))
             {
-                configElementName += $", {element.GetType().Assembly.GetName().Name}";
+                StatusHudModStubElement stubElement = (StatusHudModStubElement)element;
+                configElementName = stubElement.ModOrigin;
             }
+            else
+            {
+                configElementName = element.GetType().Name;
+            }
+
+            configElementName += element.ElementName;
 
             Config.elements.Add(new StatusHudConfigElement(
                 configElementName,
