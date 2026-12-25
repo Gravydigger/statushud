@@ -677,3 +677,4 @@ fabric.properties
 dependants/
 .vscode
 .direnv
+.idea
