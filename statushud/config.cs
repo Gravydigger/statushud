@@ -164,25 +164,10 @@ internal class StatusHudConfigManager
     {
         Config.elements.Clear();
 
-        foreach (StatusHudElement element in system.elements)
+        foreach ((string elementId, StatusHudElement element) in system.elements)
         {
-            string configElementName;
-
-            // If a custom element is being used, add the assembly name manually.
-            if (element.GetType() == typeof(StatusHudModStubElement))
-            {
-                StatusHudModStubElement stubElement = (StatusHudModStubElement)element;
-                configElementName = stubElement.ModOrigin;
-            }
-            else
-            {
-                configElementName = element.GetType().Name;
-            }
-
-            configElementName += element.ElementName;
-
             Config.elements.Add(new StatusHudConfigElement(
-                configElementName,
+                elementId,
                 element.pos.x,
                 element.pos.y,
                 element.pos.horizAlign,

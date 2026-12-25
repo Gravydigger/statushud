@@ -25,7 +25,8 @@ public class StatusHudSystem : ModSystem
     private StatusHudConfigManager configManager;
     private StatusHudConfigGui dialog;
 
-    internal List<StatusHudElement> elements;
+    // Key is "modName.elementName".
+    internal Dictionary<string, StatusHudElement> elements;
     private List<StatusHudElement> fastElements;
     private long fastListenerId;
     private List<StatusHudElement> slowElements;
@@ -33,7 +34,8 @@ public class StatusHudSystem : ModSystem
 
     public static Dictionary<string, Type> ElementTypes { get; } = typeof(StatusHudElement).Assembly.GetTypes()
         .Where(t => t.IsSubclassOf(typeof(StatusHudElement)) && t != typeof(StatusHudModStubElement))
-        .ToDictionary(t => (string)t.GetField("Name", BindingFlags.Public | BindingFlags.Static)?.GetValue(null),
+        .ToDictionary(
+            t => $"StatusHud.{t.GetField("Name", BindingFlags.Public | BindingFlags.Static)?.GetValue(null)}",
             t => t);
 
     public StatusHudTextures textures { get; private set; }
@@ -45,9 +47,10 @@ public class StatusHudSystem : ModSystem
     public void AddElement(string elementName, string eventName)
     {
         string modName = Assembly.GetCallingAssembly().GetName().Name;
+        string elementId = $"{modName}.{elementName}";
 
-        ModdedElementsStore.Add(elementName, (elementName, eventName, modName));
-        ElementTypes.Add(elementName, typeof(StatusHudModStubElement));
+        ModdedElementsStore.Add(elementId, (elementName, eventName, modName));
+        ElementTypes.Add(elementId, typeof(StatusHudModStubElement));
 
         capi.Logger.Debug(
             PrintModName($"Added modded element {elementName} from {modName}"));
@@ -99,7 +102,7 @@ public class StatusHudSystem : ModSystem
 
         capi.Event.UnregisterGameTickListener(slowListenerId);
         capi.Event.UnregisterGameTickListener(fastListenerId);
-        foreach (StatusHudElement element in elements)
+        foreach (StatusHudElement element in elements.Values)
         {
             element.Dispose();
         }
@@ -137,40 +140,37 @@ public class StatusHudSystem : ModSystem
                 ? null
                 : new StatusHudModStubElement(this, store.Item1, store.Item2, store.Item3);
         }
-
         return (StatusHudElement)Activator.CreateInstance(type, this);
     }
 
-    public StatusHudElement Set(string name)
+    public StatusHudElement Set(string elementId)
     {
-        StatusHudElement element = InstantiateElement(name);
+        StatusHudElement element = InstantiateElement(elementId);
 
         if (element == null) return null;
 
         // Remove any other element of the same name.
-        foreach (StatusHudElement elementVal in elements.Where(elementVal =>
+        foreach (StatusHudElement elementVal in elements.Values.Where(elementVal =>
                      elementVal.ElementName == element.ElementName))
         {
             elementVal.Dispose();
         }
 
-        elements.Add(element);
-
-        elements[elements.IndexOf(element)].Repos();
+        elements.Add(elementId, element);
+        elements[elementId].Repos();
 
         (element.fast ? fastElements : slowElements).Add(element);
 
         return element;
     }
 
-    public void Unset(string name)
+    public void Unset(string elementId)
     {
-        StatusHudElement element = elements.FirstOrDefault(e => e.ElementName == name);
-        if (element == null) return;
+        if (!elements.TryGetValue(elementId, out StatusHudElement element)) return;
 
         (element.fast ? fastElements : slowElements).Remove(element);
         element.Dispose();
-        elements.Remove(element);
+        elements.Remove(elementId);
     }
 
     // Will load elements from file.
@@ -183,7 +183,7 @@ public class StatusHudSystem : ModSystem
 
     public void ReloadElements()
     {
-        foreach (StatusHudElement element in elements)
+        foreach (StatusHudElement element in elements.Values)
         {
             element.GetRenderer().Reload();
             element.GetRenderer().UpdateRender();
@@ -203,7 +203,7 @@ public class StatusHudSystem : ModSystem
         fastElements.Clear();
         slowElements.Clear();
 
-        foreach (StatusHudElement element in elements)
+        foreach (StatusHudElement element in elements.Values)
         {
             element.Dispose();
         }
@@ -254,46 +254,54 @@ public class StatusHudSystem : ModSystem
         int yOffset = (int)Math.Round(IconSize * 0.375f);
         int offset = (int)Math.Round(IconSize * Config.elementScale * 1.5f);
 
-        SetPos(Set(StatusHudDateElement.Name), StatusHudPos.HorizAlign.Left, sideX, StatusHudPos.VertAlign.Bottom,
+        SetPos(Set(NameToId(StatusHudDateElement.Name)), StatusHudPos.HorizAlign.Left, sideX,
+            StatusHudPos.VertAlign.Bottom,
             yOffset, StatusHudPos.TextAlign.Up, 0);
 
-        SetPos(Set(StatusHudTimeElement.Name), StatusHudPos.HorizAlign.Left, sideX + offset,
+        SetPos(Set(NameToId(StatusHudTimeElement.Name)), StatusHudPos.HorizAlign.Left, sideX + offset,
             StatusHudPos.VertAlign.Bottom, yOffset,
             StatusHudPos.TextAlign.Up, 0);
 
-        SetPos(Set(StatusHudWeatherElement.Name), StatusHudPos.HorizAlign.Left, sideX + (int)(offset * 2f),
+        SetPos(Set(NameToId(StatusHudWeatherElement.Name)), StatusHudPos.HorizAlign.Left, sideX + (int)(offset * 2f),
             StatusHudPos.VertAlign.Bottom, yOffset,
             StatusHudPos.TextAlign.Up,
             0);
 
-        SetPos(Set(StatusHudWindElement.Name), StatusHudPos.HorizAlign.Left, sideX + (int)(offset * 3f),
+        SetPos(Set(NameToId(StatusHudWindElement.Name)), StatusHudPos.HorizAlign.Left, sideX + (int)(offset * 3f),
             StatusHudPos.VertAlign.Bottom, yOffset,
             StatusHudPos.TextAlign.Up, 0);
 
-        SetPos(Set(StatusHudArmourElement.Name), StatusHudPos.HorizAlign.Center, sideX + toolbarMidpoint + offset,
+        SetPos(Set(NameToId(StatusHudArmourElement.Name)), StatusHudPos.HorizAlign.Center,
+            sideX + toolbarMidpoint + offset,
             StatusHudPos.VertAlign.Bottom, yOffset,
             StatusHudPos.TextAlign.Up, 0);
 
-        SetPos(Set(StatusHudStabilityElement.Name), StatusHudPos.HorizAlign.Center,
+        SetPos(Set(NameToId(StatusHudStabilityElement.Name)), StatusHudPos.HorizAlign.Center,
             sideX + toolbarMidpoint + offset * 2, StatusHudPos.VertAlign.Bottom,
             yOffset,
             StatusHudPos.TextAlign.Up, 0);
 
         // Temporary fix for https://github.com/Gravydigger/statushud/issues/28 & https://github.com/anegostudios/VintageStory-Issues/issues/7607
-        // SetPos(Set(StatusHudRoomElement.Name), StatusHudPos.HorizAlign.Center, -1 * (sideX + toolbarMidpoint + offset),
+        // SetPos(Set(NameToId(StatusHudRoomElement.Name)), StatusHudPos.HorizAlign.Center, -1 * (sideX + toolbarMidpoint + offset),
         // StatusHudPos.VertAlign.Bottom, yOffset, StatusHudPos.TextAlign.Up, 0);
 
-        SetPos(Set(StatusHudSleepElement.Name), StatusHudPos.HorizAlign.Right, sideMinimapX + offset,
+        SetPos(Set(NameToId(StatusHudSleepElement.Name)), StatusHudPos.HorizAlign.Right, sideMinimapX + offset,
             StatusHudPos.VertAlign.Top, yOffset,
             StatusHudPos.TextAlign.Down, 0);
 
-        SetPos(Set(StatusHudWetElement.Name), StatusHudPos.HorizAlign.Right, sideMinimapX,
+        SetPos(Set(NameToId(StatusHudWetElement.Name)), StatusHudPos.HorizAlign.Right, sideMinimapX,
             StatusHudPos.VertAlign.Top, yOffset, StatusHudPos.TextAlign.Down,
             0);
 
-        SetPos(Set(StatusHudTimeLocalElement.Name), StatusHudPos.HorizAlign.Right, sideX,
+        SetPos(Set(NameToId(StatusHudTimeLocalElement.Name)), StatusHudPos.HorizAlign.Right, sideX,
             StatusHudPos.VertAlign.Bottom, yOffset, StatusHudPos.TextAlign.Up,
             0);
+        return;
+
+        string NameToId(string name)
+        {
+            return $"StatusHud.{name}";
+        }
     }
 
     public void SaveConfig()

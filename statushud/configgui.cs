@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using StatusHud;
 using Vintagestory.API.Client;
@@ -9,7 +10,7 @@ namespace statushud;
 
 public class StatusHudConfigGui : GuiDialog
 {
-    private readonly string[] elementNames = [.. StatusHudSystem.ElementTypes.Keys];
+    private readonly string[] elementIds = [.. StatusHudSystem.ElementTypes.Keys];
 
     private readonly StatusHudSystem system;
     private readonly string[] translatedElementNames;
@@ -26,8 +27,8 @@ public class StatusHudConfigGui : GuiDialog
     private bool elementScaleChange;
     private bool offsetChange;
     private float scaled;
+    private string selectedElementId;
     private int selectedElementIndex;
-    private string selectedElementName;
 
     public StatusHudConfigGui(ICoreClientAPI capi, StatusHudSystem system) : base(capi)
     {
@@ -35,13 +36,14 @@ public class StatusHudConfigGui : GuiDialog
         scaled = RuntimeEnv.GUIScale;
         elementScaleChange = false;
 
-        selectedElementName = elementNames[0];
+        selectedElementId = elementIds[0];
         selectedElementIndex = 0;
 
-        translatedElementNames = elementNames.Select(e => Lang.Get($"statushudcont:{e}-name")).ToArray();
+        translatedElementNames = elementIds.Select(key => Lang.Get($"statushudcont:{key}-name"))
+            .ToArray();
 
         ComposeDialog();
-        ReloadGuiInputs(GetElementFromName(selectedElementName));
+        ReloadGuiInputs(GetElementFromName(selectedElementId));
     }
     public override string ToggleKeyCombinationCode => "statushudconfiggui";
 
@@ -52,7 +54,7 @@ public class StatusHudConfigGui : GuiDialog
         if (scaled == RuntimeEnv.GUIScale) return;
         scaled = RuntimeEnv.GUIScale;
         ComposeDialog();
-        ReloadGuiInputs(GetElementFromName(selectedElementName));
+        ReloadGuiInputs(GetElementFromName(selectedElementId));
     }
 
     private void ComposeDialog()
@@ -67,7 +69,7 @@ public class StatusHudConfigGui : GuiDialog
         string[] optionsValue = [];
         string[] optionsName = [];
 
-        StatusHudElement element = system.InstantiateElement(selectedElementName);
+        StatusHudElement element = system.InstantiateElement(selectedElementId);
 
         // Create Config Buttons
         ElementBounds saveButtonBounds = ElementBounds.Fixed(0, 0, 100, 23).WithFixedPadding(10, 4);
@@ -197,9 +199,9 @@ public class StatusHudConfigGui : GuiDialog
                     showHiddenButtonBounds, "shud-hidden")
                 .AddStaticText(Lang.Get("statushudcont:Edit Element"), CairoFont.ButtonText(),
                     EnumTextOrientation.Center, moveElementTextBounds)
-                .AddDropDown(elementNames, translatedElementNames, selectedElementIndex, OnElementChange,
+                .AddDropDown(elementIds, translatedElementNames, selectedElementIndex, OnElementChange,
                     moveElementDropdownBounds)
-                .AddAutoSizeHoverText(Lang.Get($"statushudcont:{selectedElementName}-desc"), CairoFont.WhiteSmallText(),
+                .AddAutoSizeHoverText(Lang.Get($"statushudcont:{selectedElementId}-desc"), CairoFont.WhiteSmallText(),
                     tooltipLength,
                     moveElementDropdownBounds.FlatCopy())
                 .BeginChildElements(editingBgBounds)
@@ -237,9 +239,9 @@ public class StatusHudConfigGui : GuiDialog
         SingleComposer.GetNumberInput("shud-ypos").Interval = 100f;
     }
 
-    private StatusHudElement GetElementFromName(string name)
+    private StatusHudElement GetElementFromName(string elementId)
     {
-        return system.elements.FirstOrDefault(e => e.ElementName == name);
+        return system.elements.GetValueOrDefault(elementId);
     }
 
     private void ReloadGuiInputs(StatusHudElement element)
@@ -317,7 +319,7 @@ public class StatusHudConfigGui : GuiDialog
     private bool OnDefault()
     {
         system.InstallDefault();
-        ReloadGuiInputs(GetElementFromName(selectedElementName));
+        ReloadGuiInputs(GetElementFromName(selectedElementId));
 
         const string message = "HUD set to default layout";
         capi.ShowChatMessage(StatusHudSystem.PrintModName(Lang.Get($"statushudcont:{message}")));
@@ -329,7 +331,7 @@ public class StatusHudConfigGui : GuiDialog
     private bool OnRestore()
     {
         system.LoadConfig();
-        ReloadGuiInputs(GetElementFromName(selectedElementName));
+        ReloadGuiInputs(GetElementFromName(selectedElementId));
 
         const string message = "HUD restored from disk";
         capi.ShowChatMessage(StatusHudSystem.PrintModName(Lang.Get($"statushudcont:{message}")));
@@ -354,7 +356,7 @@ public class StatusHudConfigGui : GuiDialog
 
     private void OnXPos(string value)
     {
-        StatusHudElement element = GetElementFromName(selectedElementName);
+        StatusHudElement element = GetElementFromName(selectedElementId);
         if (element == null) return;
 
         element.pos.x = value.ToInt();
@@ -364,7 +366,7 @@ public class StatusHudConfigGui : GuiDialog
 
     private void OnYPos(string value)
     {
-        StatusHudElement element = GetElementFromName(selectedElementName);
+        StatusHudElement element = GetElementFromName(selectedElementId);
         if (element == null) return;
 
         element.pos.y = value.ToInt();
@@ -392,11 +394,11 @@ public class StatusHudConfigGui : GuiDialog
 
     private void OnElementChange(string name, bool selected)
     {
-        selectedElementName = name;
+        selectedElementId = name;
 
-        for (int i = 0; i < elementNames.Length; i++)
+        for (int i = 0; i < elementIds.Length; i++)
         {
-            if (elementNames[i] != name) continue;
+            if (elementIds[i] != name) continue;
             selectedElementIndex = i;
             break;
         }
@@ -408,7 +410,7 @@ public class StatusHudConfigGui : GuiDialog
 
     private void OnTextAlignChange(string name, bool selected)
     {
-        StatusHudElement element = GetElementFromName(selectedElementName);
+        StatusHudElement element = GetElementFromName(selectedElementId);
         if (element == null) return;
 
         if (Enum.TryParse(name, out StatusHudPos.TextAlign textAlign))
@@ -438,7 +440,7 @@ public class StatusHudConfigGui : GuiDialog
             Math.Max(system.capi.Render.FrameWidth, system.capi.Render.FrameHeight));
         SingleComposer.GetNumberInput("shud-textalignoffset").SetValue(offset);
 
-        StatusHudElement element = GetElementFromName(selectedElementName);
+        StatusHudElement element = GetElementFromName(selectedElementId);
         if (element == null) return;
 
         element.pos.textAlignOffset = offset;
@@ -496,7 +498,7 @@ public class StatusHudConfigGui : GuiDialog
 
     private void OnAlignChange(string value, bool selected)
     {
-        StatusHudElement element = GetElementFromName(selectedElementName);
+        StatusHudElement element = GetElementFromName(selectedElementId);
         if (element == null) return;
 
         var align = AlignmentNameToPos(value);
@@ -505,14 +507,14 @@ public class StatusHudConfigGui : GuiDialog
         ReloadGuiInputs(element);
 
         capi.Logger.Debug(
-            StatusHudSystem.PrintModName($"Element {selectedElementName} set to {value} alignment"));
+            StatusHudSystem.PrintModName($"Element {selectedElementId} set to {value} alignment"));
     }
 
     private void OnEnable(bool on)
     {
         if (on)
         {
-            StatusHudElement element = system.Set(selectedElementName);
+            StatusHudElement element = system.Set(selectedElementId);
 
             int x = SingleComposer.GetTextInput("shud-xpos").GetText().ToInt();
             int y = SingleComposer.GetTextInput("shud-ypos").GetText().ToInt();
@@ -521,21 +523,21 @@ public class StatusHudConfigGui : GuiDialog
             element.Ping();
 
             capi.ShowChatMessage(StatusHudSystem.PrintModName(Lang.Get("statushudcont:Element {0} created",
-                Lang.Get($"statushudcont:{selectedElementName}-name"))));
-            capi.Logger.Debug(StatusHudSystem.PrintModName($"Element {selectedElementName} created"));
+                Lang.Get($"statushudcont:{selectedElementId}-name"))));
+            capi.Logger.Debug(StatusHudSystem.PrintModName($"Element {selectedElementId} created"));
         }
         else
         {
-            system.Unset(selectedElementName);
+            system.Unset(selectedElementId);
             capi.ShowChatMessage(StatusHudSystem.PrintModName(Lang.Get("statushudcont:Element {0} removed",
-                Lang.Get($"statushudcont:{selectedElementName}-name"))));
-            capi.Logger.Debug(StatusHudSystem.PrintModName($"Element {selectedElementName} removed"));
+                Lang.Get($"statushudcont:{selectedElementId}-name"))));
+            capi.Logger.Debug(StatusHudSystem.PrintModName($"Element {selectedElementId} removed"));
         }
     }
 
     private void OnOptionalConfig(string code, bool selected)
     {
-        StatusHudElement element = GetElementFromName(selectedElementName);
+        StatusHudElement element = GetElementFromName(selectedElementId);
 
         element?.ConfigOptions(code);
     }
