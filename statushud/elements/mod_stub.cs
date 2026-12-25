@@ -10,7 +10,7 @@ public class StatusHudModStubElement : StatusHudElement
     public readonly string Name;
 
     private readonly StatusHudModStubRenderer renderer;
-    public string ElementIcon = "rift_unknown";
+    public string ElementIcon = "unknown_element";
 
     public StatusHudModStubElement(StatusHudSystem system, string elementName, string eventName, string modName) :
         base(system)
