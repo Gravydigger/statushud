@@ -70,7 +70,7 @@ public class StatusHudTempstormElement : StatusHudElement
         {
             if (!firstLoad) return;
 
-            string langName = Lang.Get("statushudcont:tempstorm-name");
+            string langName = Lang.Get($"statushudcont:{StatusHudSystem.Domain}.tempstorm-name");
             system.capi.ShowChatMessage(StatusHudSystem.PrintModName(Lang.Get("statushudcont:harmony-nodata", langName,
                 langName.ToLower())));
             firstLoad = false;

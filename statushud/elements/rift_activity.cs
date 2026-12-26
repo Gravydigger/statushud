@@ -83,7 +83,7 @@ public class StatusHudRiftActivityElement : StatusHudElement
         {
             if (!firstLoad) return;
 
-            string langName = Lang.Get("statushudcont:riftactivity-name");
+            string langName = Lang.Get($"statushudcont:{StatusHudSystem.Domain}.riftactivity-name");
             system.capi.ShowChatMessage(StatusHudSystem.PrintModName(Lang.Get("statushudcont:harmony-nodata", langName,
                 langName.ToLower())));
             firstLoad = false;
