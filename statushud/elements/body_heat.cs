@@ -28,14 +28,16 @@ public class StatusHudBodyHeatElement : StatusHudElement
         active = false;
 
         // Config error checking
-        if (!ElementOptionList.Any(str => str.Contains(tempScale)))
+        if (!ElementOptionArray.Any(str => str.Contains(tempScale)))
         {
-            system.capi.Logger.Warning(StatusHudSystem.PrintModName("[{0}] {1} is not a valid value for temperatureFormat. Defaulting to C"), Name,
+            system.capi.Logger.Warning(
+                StatusHudSystem.PrintModName("[{0}] {1} is not a valid value for temperatureFormat. Defaulting to C"),
+                Name,
                 tempScale);
         }
     }
 
-    public sealed override string[] ElementOptionList => ["C", "F"];
+    public sealed override string[] ElementOptionArray => ["C", "F"];
     public override string ElementOption => tempScale;
     public override string ElementName => Name;
 
@@ -46,7 +48,7 @@ public class StatusHudBodyHeatElement : StatusHudElement
 
     public override void ConfigOptions(string value)
     {
-        foreach (string words in ElementOptionList)
+        foreach (string words in ElementOptionArray)
         {
             if (words == value)
             {

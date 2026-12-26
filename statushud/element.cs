@@ -13,9 +13,10 @@ public abstract class StatusHudElement(StatusHudSystem system, bool fast = false
 
     public virtual string ElementName => name;
     public virtual string ElementOption => "";
-    public virtual string[] ElementOptionList => null;
+    public virtual string[] ElementOptionArray => null;
 
-    public void SetPos(StatusHudPos.HorizAlign horizAlign, int x, StatusHudPos.VertAlign vertAlign, int y, StatusHudPos.TextAlign textAlign, int orientOffset)
+    public void SetPos(StatusHudPos.HorizAlign horizAlign, int x, StatusHudPos.VertAlign vertAlign, int y,
+        StatusHudPos.TextAlign textAlign, int orientOffset)
     {
         pos.Set(horizAlign, x, vertAlign, y, textAlign, orientOffset);
         SetPos();

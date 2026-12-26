@@ -126,7 +126,7 @@ public class StatusHudConfigGui : GuiDialog
         ElementBounds editingBounds = ElementBounds.Fill.WithFixedPadding(10);
         editingBounds.BothSizing = ElementSizing.FitToChildren;
 
-        if (element == null || element.ElementOption == "" || element.ElementOptionList == null)
+        if (element == null || element.ElementOption == "" || element.ElementOptionArray == null)
         {
             editingBounds.WithChildren(enableElementButtonBounds, alignElementDropdownBounds, xPosInputBounds,
                 xPosInputBounds, yPosTextBounds, yPosInputBounds,
@@ -140,16 +140,16 @@ public class StatusHudConfigGui : GuiDialog
                 optionalConfigTextBounds,
                 optionalConfigDropdownBounds);
 
-            string elementName = element.ElementName;
+            string elementName = selectedElementId;
 
-            // TimeLocal uses the same lang options as Time
+            // TimeLocal uses the same lang options as Time.
             if (element.GetType() == typeof(StatusHudTimeLocalElement))
             {
-                elementName = StatusHudTimeElement.Name;
+                elementName = $"{StatusHudSystem.Domain}.{StatusHudTimeElement.Name}";
             }
 
-            optionsValue = element.ElementOptionList;
-            optionIndex = Math.Max(element.ElementOptionList.IndexOf(element.ElementOption), 0);
+            optionsValue = element.ElementOptionArray;
+            optionIndex = Math.Max(element.ElementOptionArray.IndexOf(element.ElementOption), 0);
 
             optionsText = Lang.Get($"statushudcont:{elementName}-opt-text");
             optionsTooltip = Lang.Get($"statushudcont:{elementName}-opt-tooltip");
@@ -179,7 +179,7 @@ public class StatusHudConfigGui : GuiDialog
             moveElementDropdownBounds, editingBgBounds);
         bgBounds.fixedOffsetY = titleBarHeight;
 
-        // Auto-sized dialog at the center of the screen
+        // Auto-sized dialogue at the centre of the screen.
         ElementBounds dialogBounds = ElementStdBounds.AutosizedMainDialog.WithAlignment(EnumDialogArea.CenterMiddle);
 
         SingleComposer?.Dispose();
@@ -263,7 +263,7 @@ public class StatusHudConfigGui : GuiDialog
             SingleComposer.GetDropDown("shud-textalign").SetSelectedValue(element.pos.textAlign.ToString());
             SingleComposer.GetNumberInput("shud-textalignoffset").SetValue(element.pos.textAlignOffset);
 
-            if (element.ElementOptionList != null)
+            if (element.ElementOptionArray != null)
                 SingleComposer.GetDropDown("shud-options").SetSelectedValue(element.ElementOption);
 
             HudAlign alignDisplayVal = HudAlign.CenterCenter;

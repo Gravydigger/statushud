@@ -18,14 +18,14 @@ public class StatusHudSystem : ModSystem
     public const int SlowListenInterval = 1000;
     public const int FastListenInterval = 100;
 
-    private static readonly Dictionary<string, (string, string, string)> ModdedElementsStore = new();
+    private static readonly Dictionary<string, (string, string, string, string[], int)> ModdedElementsStore = new();
 
     public ICoreClientAPI capi;
 
     private StatusHudConfigManager configManager;
     private StatusHudConfigGui dialog;
 
-    // Key is "modName.elementName".
+    // Key is "modDomain.elementName".
     internal Dictionary<string, StatusHudElement> elements;
     private List<StatusHudElement> fastElements;
     private long fastListenerId;
@@ -35,7 +35,7 @@ public class StatusHudSystem : ModSystem
     public static Dictionary<string, Type> ElementTypes { get; } = typeof(StatusHudElement).Assembly.GetTypes()
         .Where(t => t.IsSubclassOf(typeof(StatusHudElement)) && t != typeof(StatusHudModStubElement))
         .ToDictionary(
-            t => $"StatusHud.{t.GetField("Name", BindingFlags.Public | BindingFlags.Static)?.GetValue(null)}",
+            t => $"{Domain}.{t.GetField("Name", BindingFlags.Public | BindingFlags.Static)?.GetValue(null)}",
             t => t);
 
     public StatusHudTextures textures { get; private set; }
@@ -44,16 +44,16 @@ public class StatusHudSystem : ModSystem
     public string Uuid { get; private set; }
 
     // Used if other mods want to add elements to StatusHud.
-    public void AddElement(string elementName, string eventName)
+    public void AddElement(string modDomain, string elementName, string eventName, string[] optionArray = null,
+        int optionIndex = 0)
     {
-        string modName = Assembly.GetCallingAssembly().GetName().Name;
-        string elementId = $"{modName}.{elementName}";
+        string elementId = $"{modDomain}.{elementName}";
 
-        ModdedElementsStore.Add(elementId, (elementName, eventName, modName));
+        ModdedElementsStore.Add(elementId, (elementName, eventName, modDomain, optionArray, optionIndex));
         ElementTypes.Add(elementId, typeof(StatusHudModStubElement));
 
         capi.Logger.Debug(
-            PrintModName($"Added modded element {elementName} from {modName}"));
+            PrintModName($"Added modded element {elementName} from {modDomain}"));
     }
 
     public override bool ShouldLoad(EnumAppSide side)
@@ -136,9 +136,9 @@ public class StatusHudSystem : ModSystem
         // Create instance of the element.
         if (type == typeof(StatusHudModStubElement))
         {
-            return !ModdedElementsStore.TryGetValue(name, out (string, string, string) store)
+            return !ModdedElementsStore.TryGetValue(name, out var store)
                 ? null
-                : new StatusHudModStubElement(this, store.Item1, store.Item2, store.Item3);
+                : new StatusHudModStubElement(this, store.Item1, store.Item2, store.Item3, store.Item4, store.Item5);
         }
         return (StatusHudElement)Activator.CreateInstance(type, this);
     }
@@ -300,7 +300,7 @@ public class StatusHudSystem : ModSystem
 
         string NameToId(string name)
         {
-            return $"StatusHud.{name}";
+            return $"{Domain}.{name}";
         }
     }
 

@@ -43,7 +43,8 @@ public class StatusHudRiftActivityElement : StatusHudElement
 
         // World has to be reloaded for changes to apply
         harmony = new Harmony(harmonyId);
-        harmony.Patch(typeof(ModSystemRiftWeather).GetMethod("onPacket", BindingFlags.Instance | BindingFlags.NonPublic),
+        harmony.Patch(
+            typeof(ModSystemRiftWeather).GetMethod("onPacket", BindingFlags.Instance | BindingFlags.NonPublic),
             postfix: new HarmonyMethod(typeof(StatusHudRiftActivityElement).GetMethod(nameof(ReceiveData))));
 
         if (!active)
@@ -52,7 +53,7 @@ public class StatusHudRiftActivityElement : StatusHudElement
         }
     }
 
-    public sealed override string[] ElementOptionList => ["true", "false"];
+    public sealed override string[] ElementOptionArray => ["true", "false"];
     public override string ElementName => Name;
     public override string ElementOption => showRiftChange;
 
@@ -83,7 +84,8 @@ public class StatusHudRiftActivityElement : StatusHudElement
             if (!firstLoad) return;
 
             string langName = Lang.Get("statushudcont:riftactivity-name");
-            system.capi.ShowChatMessage(StatusHudSystem.PrintModName(Lang.Get("statushudcont:harmony-nodata", langName, langName.ToLower())));
+            system.capi.ShowChatMessage(StatusHudSystem.PrintModName(Lang.Get("statushudcont:harmony-nodata", langName,
+                langName.ToLower())));
             firstLoad = false;
             return;
         }
