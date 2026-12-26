@@ -61,10 +61,15 @@ public class StatusHudSystem : ModSystem
         return side == EnumAppSide.Client;
     }
 
+    public override void StartPre(ICoreAPI api)
+    {
+        base.StartPre(api);
+        capi = api as ICoreClientAPI;
+    }
+
     public override void StartClientSide(ICoreClientAPI capi)
     {
         base.StartClientSide(capi);
-        this.capi = capi;
 
         elements = [];
         slowElements = [];
@@ -77,10 +82,6 @@ public class StatusHudSystem : ModSystem
         {
             InstallDefault();
             configManager.Save();
-        }
-        else
-        {
-            configManager.LoadElements();
         }
 
         slowListenerId = this.capi.Event.RegisterGameTickListener(SlowTick, SlowListenInterval);
@@ -138,7 +139,8 @@ public class StatusHudSystem : ModSystem
         {
             return !ModdedElementsStore.TryGetValue(name, out var store)
                 ? null
-                : new StatusHudModStubElement(this, store.Item1, store.Item2, store.Item3, store.Item4, store.Item5, probe);
+                : new StatusHudModStubElement(this, store.Item1, store.Item2, store.Item3, store.Item4, store.Item5,
+                    probe);
         }
         return (StatusHudElement)Activator.CreateInstance(type, this);
     }
@@ -240,6 +242,8 @@ public class StatusHudSystem : ModSystem
 
         capi.Logger.VerboseDebug(PrintModName("Textures Loaded:"));
         textures.TexturesDict.Foreach(e => capi.Logger.VerboseDebug($"\t{e.Key}"));
+
+        configManager.LoadElements();
 
         return true;
     }
