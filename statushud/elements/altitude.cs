@@ -33,7 +33,8 @@ public class StatusHudAltitudeElement : StatusHudElement
         renderer.SetText(altitude.ToString(CultureInfo.InvariantCulture));
 
         float ratio = -(altitude / (system.capi.World.BlockAccessor.MapSizeY / 2));
-        needleOffset = GameMath.Clamp(ratio, -1, 1) * (StatusHudSystem.IconSize * system.Config.elementScale / 2f) * 0.75f;
+        needleOffset = GameMath.Clamp(ratio, -1, 1) * (StatusHudSystem.IconSize * system.Config.elementScale / 2f) *
+                       0.75f;
     }
 
     public override void Dispose()
@@ -60,7 +61,7 @@ public class StatusHudAltitudeRenderer : StatusHudRenderer
 
     public void SetText(string value)
     {
-        text.Set(value);
+        text.SetText(value);
     }
 
     protected override void Update()
@@ -72,7 +73,8 @@ public class StatusHudAltitudeRenderer : StatusHudRenderer
     protected override void Render()
     {
         system.capi.Render.RenderTexture(system.textures.TexturesDict["altitude"].TextureId, x, y, w, h);
-        system.capi.Render.RenderTexture(system.textures.TexturesDict["altitude_needle"].TextureId, x, y + GuiElement.scaled(element.needleOffset), w,
+        system.capi.Render.RenderTexture(system.textures.TexturesDict["altitude_needle"].TextureId, x,
+            y + GuiElement.scaled(element.needleOffset), w,
             h);
     }
 

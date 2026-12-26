@@ -69,7 +69,7 @@ public class StatusHudConfigGui : GuiDialog
         string[] optionsValue = [];
         string[] optionsName = [];
 
-        StatusHudElement element = system.InstantiateElement(selectedElementId);
+        StatusHudElement element = system.InstantiateElement(selectedElementId, true);
 
         // Create Config Buttons
         ElementBounds saveButtonBounds = ElementBounds.Fixed(0, 0, 100, 23).WithFixedPadding(10, 4);

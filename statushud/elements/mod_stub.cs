@@ -2,6 +2,7 @@ using System;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
+using Vintagestory.API.MathTools;
 
 namespace StatusHud;
 
@@ -11,18 +12,21 @@ public class StatusHudModStubElement : StatusHudElement
     public readonly string Name;
     private readonly ICoreClientAPI capi;
     private readonly string optionVal;
+    private readonly bool probeElement;
 
     private readonly StatusHudModStubRenderer renderer;
+
     public string ElementIcon = "unknown_element";
 
     public StatusHudModStubElement(StatusHudSystem system, string elementName, string eventName, string modName,
-        string[] optionArray = null, int optionIndex = 0) :
+        string[] optionArray = null, int optionIndex = 0, bool probe = false) :
         base(system)
     {
         Name = elementName;
         ModOrigin = modName;
         capi = system.capi;
-        capi.Event.RegisterEventBusListener(HandleListener, filterByEventName: eventName);
+
+        probeElement = probe;
 
         if (optionArray != null)
         {
@@ -46,7 +50,12 @@ public class StatusHudModStubElement : StatusHudElement
             optionVal = optionArray[optionIndex];
         }
 
-        renderer = new StatusHudModStubRenderer(this.system, this);
+        // We might not want to create a full element, like in configgui.cs.
+        // In this case, return before making other unneeded items. 
+        if (probe) return;
+
+        renderer = new StatusHudModStubRenderer(this.system, this, eventName);
+        capi.Event.RegisterEventBusListener(HandleListener, filterByEventName: eventName);
         this.system.capi.Event.RegisterRenderer(renderer, EnumRenderStage.Ortho);
     }
 
@@ -91,6 +100,8 @@ public class StatusHudModStubElement : StatusHudElement
 
     public override void Dispose()
     {
+        if (probeElement) return;
+
         renderer.Dispose();
         system.capi.Event.UnregisterRenderer(renderer, EnumRenderStage.Ortho);
         system.capi.Event.UnregisterEventBusListener(HandleListener);
@@ -99,12 +110,18 @@ public class StatusHudModStubElement : StatusHudElement
     public class StatusHudModStubRenderer : StatusHudRenderer
     {
         private readonly StatusHudModStubElement element;
-        public StatusHudModStubRenderer(StatusHudSystem system, StatusHudModStubElement element) : base(system)
+
+        private bool isActive = true;
+        private float[] oldColourArray;
+        public StatusHudModStubRenderer(StatusHudSystem system, StatusHudModStubElement element, string eventName) :
+            base(system)
         {
             this.element = element;
             string textKey = $"shud-{element.Name}";
 
             text = new StatusHudText(this.system.capi, textKey, system.Config);
+
+            system.capi.Event.RegisterEventBusListener(HandleListener, filterByEventName: eventName);
         }
 
         public override void Reload()
@@ -114,7 +131,13 @@ public class StatusHudModStubElement : StatusHudElement
 
         public void SetText(string value)
         {
-            text.Set(value);
+            text.SetText(value);
+        }
+
+        public void SetFontColour(Vec4f colour)
+        {
+            text.SetFontColour(colour);
+            Reload();
         }
 
         protected override void Update()
@@ -123,8 +146,46 @@ public class StatusHudModStubElement : StatusHudElement
             text.SetPos(pos);
         }
 
+        private void HandleListener(string eventName, ref EnumHandling handling, IAttribute data)
+        {
+            system.capi.Logger.VerboseDebug(
+                StatusHudSystem.PrintModName(
+                    $"Renderer {element.ModOrigin}.{element.Name} got event message from {eventName}"));
+
+            if (data is not TreeAttribute tree) return;
+
+            // Get if Active.
+            isActive = tree.GetBool("active", true);
+
+            // Get text colour.
+            float[] colourArray = (tree["color"] as FloatArrayAttribute)?.value;
+            if (colourArray == null || colourArray == oldColourArray) return;
+
+            oldColourArray = colourArray;
+
+            Vec4f colour = colourArray.Length switch
+            {
+                3 => new Vec4f(colourArray[0], colourArray[1], colourArray[2], 1),
+                4 => new Vec4f(colourArray[0], colourArray[1], colourArray[2], colourArray[3]),
+                _ => null
+            };
+
+            if (colour == null) return;
+
+            SetFontColour(colour);
+        }
+
         protected override void Render()
         {
+            if (!isActive)
+            {
+                if (showHidden)
+                {
+                    RenderHidden(system.textures.TexturesDict[element.ElementIcon].TextureId);
+                }
+                return;
+            }
+
             system.capi.Render.RenderTexture(system.textures.TexturesDict[element.ElementIcon].TextureId, x, y, w, h);
         }
 

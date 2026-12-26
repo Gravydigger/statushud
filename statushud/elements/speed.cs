@@ -58,7 +58,7 @@ public class StatusHudSpeedRenderer : StatusHudRenderer
     {
         Entity mount = system.capi.World.Player.Entity.MountedOn?.Entity;
 
-        text.Set(mount != null
+        text.SetText(mount != null
             ? ((int)Math.Round(mount.Pos.Motion.Length() * 1000) / 10f).ToString(CultureInfo.InvariantCulture)
             : ((int)Math.Round(system.capi.World.Player.Entity.Pos.Motion.Length() * 1000) / 10f).ToString(CultureInfo
                 .InvariantCulture));

@@ -172,7 +172,7 @@ public class StatusHudWeatherRenderer : StatusHudRenderer
 
     public void SetText(string value)
     {
-        text.Set(value);
+        text.SetText(value);
     }
 
     protected override void Update()

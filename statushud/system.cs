@@ -129,7 +129,7 @@ public class StatusHudSystem : ModSystem
     }
 
     // It is the caller's job to properly dispose of this.
-    public StatusHudElement InstantiateElement(string name)
+    public StatusHudElement InstantiateElement(string name, bool probe = false)
     {
         if (!ElementTypes.TryGetValue(name, out Type type)) return null;
 
@@ -138,7 +138,7 @@ public class StatusHudSystem : ModSystem
         {
             return !ModdedElementsStore.TryGetValue(name, out var store)
                 ? null
-                : new StatusHudModStubElement(this, store.Item1, store.Item2, store.Item3, store.Item4, store.Item5);
+                : new StatusHudModStubElement(this, store.Item1, store.Item2, store.Item3, store.Item4, store.Item5, probe);
         }
         return (StatusHudElement)Activator.CreateInstance(type, this);
     }

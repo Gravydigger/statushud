@@ -57,7 +57,7 @@ public class StatusHudLatitudeRenderer : StatusHudRenderer
 
     public void SetText(string value)
     {
-        text.Set(value);
+        text.SetText(value);
     }
 
     protected override void Update()
@@ -69,7 +69,8 @@ public class StatusHudLatitudeRenderer : StatusHudRenderer
     protected override void Render()
     {
         system.capi.Render.RenderTexture(system.textures.TexturesDict["latitude"].TextureId, x, y, w, h);
-        system.capi.Render.RenderTexture(system.textures.TexturesDict["latitude_needle"].TextureId, x, y + GuiElement.scaled(element.needleOffset), w,
+        system.capi.Render.RenderTexture(system.textures.TexturesDict["latitude_needle"].TextureId, x,
+            y + GuiElement.scaled(element.needleOffset), w,
             h);
     }
 

@@ -42,7 +42,8 @@ public class StatusHudTempstormElement : StatusHudElement
 
         harmony = new Harmony(harmonyId);
 
-        harmony.Patch(typeof(SystemTemporalStability).GetMethod("onServerData", BindingFlags.Instance | BindingFlags.NonPublic),
+        harmony.Patch(
+            typeof(SystemTemporalStability).GetMethod("onServerData", BindingFlags.Instance | BindingFlags.NonPublic),
             postfix: new HarmonyMethod(typeof(StatusHudTempstormElement).GetMethod(nameof(ReceiveData))));
     }
 
@@ -70,7 +71,8 @@ public class StatusHudTempstormElement : StatusHudElement
             if (!firstLoad) return;
 
             string langName = Lang.Get("statushudcont:tempstorm-name");
-            system.capi.ShowChatMessage(StatusHudSystem.PrintModName(Lang.Get("statushudcont:harmony-nodata", langName, langName.ToLower())));
+            system.capi.ShowChatMessage(StatusHudSystem.PrintModName(Lang.Get("statushudcont:harmony-nodata", langName,
+                langName.ToLower())));
             firstLoad = false;
             return;
         }
@@ -80,7 +82,8 @@ public class StatusHudTempstormElement : StatusHudElement
         if (nextStormDaysLeft is > 0 and < approachingThreshold)
         {
             // Preparing.
-            float hoursLeft = (float)((_data.nextStormTotalDays - system.capi.World.Calendar.TotalDays) * system.capi.World.Calendar.HoursPerDay);
+            float hoursLeft = (float)((_data.nextStormTotalDays - system.capi.World.Calendar.TotalDays) *
+                                      system.capi.World.Calendar.HoursPerDay);
 
             active = true;
             textureId = system.textures.TexturesDict["tempstorm_incoming"].TextureId;
@@ -94,7 +97,8 @@ public class StatusHudTempstormElement : StatusHudElement
             if (_data.nowStormActive)
             {
                 // Active.
-                double hoursLeft = (_data.stormActiveTotalDays - system.capi.World.Calendar.TotalDays) * system.capi.World.Calendar.HoursPerDay;
+                double hoursLeft = (_data.stormActiveTotalDays - system.capi.World.Calendar.TotalDays) *
+                                   system.capi.World.Calendar.HoursPerDay;
 
                 active = true;
                 textureId = system.textures.TexturesDict["tempstorm_duration"].TextureId;
@@ -140,7 +144,7 @@ public class StatusHudTempstormRenderer : StatusHudRenderer
 
     public void SetText(string value)
     {
-        text.Set(value);
+        text.SetText(value);
     }
 
     protected override void Update()

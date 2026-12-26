@@ -85,7 +85,7 @@ public class StatusHudCompassRenderer : StatusHudRenderer
     {
         int direction = (Modulo((int)Math.Round(-system.capi.World.Player.CameraYaw * GameMath.RAD2DEG), 360) + 180) %
                         360;
-        text.Set(direction + "°");
+        text.SetText(direction + "°");
 
         system.capi.Render.RenderTexture(system.textures.TexturesDict["compass"].TextureId, x, y, w, h);
 
