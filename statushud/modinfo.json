@@ -13,6 +13,6 @@
   "description": "Displays status information on the HUD.",
   "side": "Client",
   "dependencies": {
-    "game": "1.23.0"
+    "game": "1.23.0-rc.1"
   }
 }
