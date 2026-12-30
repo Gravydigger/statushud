@@ -28,7 +28,9 @@ public class StatusHudDurabilityElement : StatusHudElement
 
         if (item != null && item.Durability != 0)
         {
-            renderer.SetText(item.GetRemainingDurability(system.capi.World.Player.InventoryManager.ActiveHotbarSlot.Itemstack).ToString());
+            renderer.SetText(item
+                .GetRemainingDurability(system.capi.World.Player.InventoryManager.ActiveHotbarSlot.Itemstack)
+                .ToString());
             active = true;
         }
         else
@@ -66,7 +68,7 @@ public class StatusHudDurabilityRenderer : StatusHudRenderer
 
     public void SetText(string value)
     {
-        text.Set(value);
+        text.SetText(value);
     }
 
     protected override void Update()

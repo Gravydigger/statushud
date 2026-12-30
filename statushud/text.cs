@@ -8,12 +8,12 @@ namespace StatusHud;
 public sealed class StatusHudText : HudElement
 {
     private const string dialogNamePrefix = "d-";
-    private readonly Vec4f colour;
     private readonly StatusHudConfig config;
 
     private readonly string dialogName;
-
     private readonly string key;
+
+    private Vec4f colour;
     private CairoFont font;
     private float height;
     private GuiElementDynamicText text;
@@ -26,9 +26,9 @@ public sealed class StatusHudText : HudElement
 
         dialogName = dialogNamePrefix + this.key;
 
-        this.colour = colour ?? new Vec4f(0.91f, 0.87f, 0.81f, 1);
+        SetFontColour(colour ?? new Vec4f(0.91f, 0.87f, 0.81f, 1));
 
-        font = InitFont();
+        font = InitFont(this.colour);
     }
 
     public override EnumDialogType DialogType => EnumDialogType.HUD;
@@ -41,7 +41,7 @@ public sealed class StatusHudText : HudElement
         base.Dispose();
     }
 
-    // Fixed an issue where if the boundary box of the text element was overlapping with another, it would eat
+    // Fixes an issue where if the boundary box of the text element was overlapping with another, it would eat
     // the mouse event (i.e. if on the crosshair, it would not allow you to interact with blocks). 
     public override bool ShouldReceiveMouseEvents()
     {
@@ -50,7 +50,7 @@ public sealed class StatusHudText : HudElement
 
     public void ReloadText(StatusHudPos pos)
     {
-        font = InitFont();
+        font = InitFont(colour);
         SetPos(pos);
     }
 
@@ -167,7 +167,7 @@ public sealed class StatusHudText : HudElement
         Compose(area, x, y, offsetX, offsetY);
     }
 
-    public void Set(string value)
+    public void SetText(string value)
     {
         text.Text = value;
         text.RecomposeText();
@@ -186,7 +186,7 @@ public sealed class StatusHudText : HudElement
         TryOpen();
     }
 
-    private CairoFont InitFont()
+    private CairoFont InitFont(Vec4f colour)
     {
         return new CairoFont()
             .WithColor([colour.R, colour.G, colour.B, colour.A])
@@ -197,9 +197,8 @@ public sealed class StatusHudText : HudElement
             .WithStroke([0, 0, 0, 0.5], 2);
     }
 
-    // TODO: To be implemented
-    // public void SetFontColour(Vec4f colour)
-    // {
-    //     font.Color = [colour.R, colour.G, colour.B, colour.A];
-    // }
+    public void SetFontColour(Vec4f newColour)
+    {
+        colour = newColour;
+    }
 }

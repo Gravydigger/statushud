@@ -2,13 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using System.Reflection;
 using System.Text.Json;
 using Vintagestory.API.Config;
 
 namespace StatusHud;
 
-// For config versions 3 or lower
+// For config versions 3 or lower.
 [SuppressMessage("ReSharper", "ClassNeverInstantiated.Global")]
 [SuppressMessage("ReSharper", "FieldCanBeMadeReadOnly.Global")]
 public class StatusHudConfigV3
@@ -21,7 +20,7 @@ public class StatusHudConfigV3
     public int version;
 }
 
-// For config versions 3 or lower
+// For config versions 3 or lower.
 [SuppressMessage("ReSharper", "ClassNeverInstantiated.Global")]
 [SuppressMessage("ReSharper", "FieldCanBeMadeReadOnly.Global")]
 public class StatusHudConfigElementV3(string name, int x, int y, int halign, int valign, string elementOptions)
@@ -34,14 +33,16 @@ public class StatusHudConfigElementV3(string name, int x, int y, int halign, int
     public int y = y;
 }
 
+// For config versions 4 & 5.
 public class StatusHudConfig
 {
-    public IList<StatusHudConfigElement> elements = [];
     public float elementScale = 1;
+    public IList<StatusHudConfigElement> elements = [];
     public bool showHidden;
     public int version;
 }
 
+// For config versions 4 & 5.
 public class StatusHudConfigElement(
     string name,
     int x,
@@ -65,7 +66,7 @@ public class StatusHudConfigElement(
 internal class StatusHudConfigManager
 {
     private const string filename = "statushud.json";
-    private const int configVersion = 4;
+    private const int configVersion = 5;
     private readonly StatusHudSystem system;
 
     internal StatusHudConfigManager(StatusHudSystem system)
@@ -83,6 +84,7 @@ internal class StatusHudConfigManager
 
         switch (modConfigVersion)
         {
+            // Convert the old config types to the newest one.
             case <= 0:
                 Config = new StatusHudConfig
                 {
@@ -92,7 +94,6 @@ internal class StatusHudConfigManager
                 break;
             case <= 3:
             {
-                // Convert the old config type to the new one
                 StatusHudConfigV3 v3Config = system.capi.LoadModConfig<StatusHudConfigV3>(filename);
                 if (v3Config.version == 2)
                 {
@@ -102,6 +103,16 @@ internal class StatusHudConfigManager
                 {
                     Config = ConfigToV4(v3Config);
                 }
+                if (Config.version == 4)
+                {
+                    Config = ConfigToV5(Config);
+                }
+                break;
+            }
+            case <= 4:
+            {
+                Config = system.capi.LoadModConfig<StatusHudConfig>(filename);
+                Config = ConfigToV5(Config);
                 break;
             }
             case configVersion:
@@ -145,7 +156,7 @@ internal class StatusHudConfigManager
     {
         foreach (StatusHudConfigElement configElement in Config.elements)
         {
-            StatusHudElement element = system.Set(Type.GetType(configElement.name));
+            StatusHudElement element = system.Set(configElement.name);
 
             if (element == null)
             {
@@ -165,21 +176,10 @@ internal class StatusHudConfigManager
     {
         Config.elements.Clear();
 
-        string statusHudAssemblyName = Assembly.GetExecutingAssembly().GetName().Name;
-
-        foreach (StatusHudElement element in system.elements)
+        foreach ((string elementId, StatusHudElement element) in system.elements)
         {
-            string configElementName = element.GetType().FullName;
-
-            // If a custom element is being used, add the assembly name. Otherwise, ignore it to keep config looking clean.
-            // (yes, I know I could have used `element.GetType().AssemblyQualifiedName` but where is the fun in that?)
-            if (element.GetType().Assembly.GetName().Name != statusHudAssemblyName)
-            {
-                configElementName += $", {element.GetType().Assembly.GetName().Name}";
-            }
-
             Config.elements.Add(new StatusHudConfigElement(
-                configElementName,
+                elementId,
                 element.pos.x,
                 element.pos.y,
                 element.pos.horizAlign,
@@ -300,5 +300,23 @@ internal class StatusHudConfigManager
         }
 
         return newConfig;
+    }
+
+    private StatusHudConfig ConfigToV5(StatusHudConfig configV4)
+    {
+        foreach (StatusHudConfigElement element in configV4.elements)
+        {
+            foreach (var pair in StatusHudSystem.ElementTypes)
+            {
+                if (pair.Value.FullName == element.name)
+                {
+                    element.name = pair.Key;
+                    system.capi.Logger.Debug($"Old: {element.name} | New: {pair.Key}");
+                }
+            }
+        }
+
+        configV4.version = 5;
+        return configV4;
     }
 }

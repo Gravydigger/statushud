@@ -25,12 +25,14 @@ public class StatusHudTimeElement : StatusHudElement
         timeFormat = "24hr";
 
         // Config error checking
-        if (!ElementOptionList.Any(str => str.Contains(timeFormat)))
+        if (!ElementOptionArray.Any(str => str.Contains(timeFormat)))
         {
-            system.capi.Logger.Warning(StatusHudSystem.PrintModName("[{0}] {1} is not a valid value for timeFormat. Defaulting to 24hr"), textKey, timeFormat);
+            system.capi.Logger.Warning(
+                StatusHudSystem.PrintModName("[{0}] {1} is not a valid value for timeFormat. Defaulting to 24hr"),
+                textKey, timeFormat);
         }
     }
-    public sealed override string[] ElementOptionList => ["12hr", "24hr"];
+    public sealed override string[] ElementOptionArray => ["12hr", "24hr"];
 
     public override string ElementName => Name;
     public override string ElementOption => timeFormat;
@@ -47,7 +49,7 @@ public class StatusHudTimeElement : StatusHudElement
 
     public override void ConfigOptions(string value)
     {
-        if (ElementOptionList.Any(word => value == word))
+        if (ElementOptionArray.Any(word => value == word))
         {
             timeFormat = value;
         }
@@ -105,7 +107,7 @@ public class StatusHudTimeRenderer : StatusHudRenderer
 
     public void SetText(string value)
     {
-        text.Set(value);
+        text.SetText(value);
     }
 
     protected override void Update()

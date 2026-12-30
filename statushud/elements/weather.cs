@@ -30,14 +30,16 @@ public class StatusHudWeatherElement : StatusHudElement
         textureId = system.textures.TexturesDict["empty"].TextureId;
 
         // Config error checking
-        if (!ElementOptionList.Any(str => str.Contains(tempScale)))
+        if (!ElementOptionArray.Any(str => str.Contains(tempScale)))
         {
-            system.capi.Logger.Warning(StatusHudSystem.PrintModName("[{0}] {1} is not a valid value for temperatureFormat. Defaulting to C"), Name,
+            system.capi.Logger.Warning(
+                StatusHudSystem.PrintModName("[{0}] {1} is not a valid value for temperatureFormat. Defaulting to C"),
+                Name,
                 tempScale);
         }
     }
 
-    public sealed override string[] ElementOptionList => ["C", "F", "K"];
+    public sealed override string[] ElementOptionArray => ["C", "F", "K"];
     public override string ElementOption => tempScale;
     public override string ElementName => Name;
 
@@ -48,7 +50,7 @@ public class StatusHudWeatherElement : StatusHudElement
 
     public override void ConfigOptions(string value)
     {
-        foreach (string words in ElementOptionList)
+        foreach (string words in ElementOptionArray)
         {
             if (words == value)
             {
@@ -59,7 +61,8 @@ public class StatusHudWeatherElement : StatusHudElement
 
     public override void Tick()
     {
-        ClimateCondition cc = system.capi.World.BlockAccessor.GetClimateAt(system.capi.World.Player.Entity.Pos.AsBlockPos);
+        ClimateCondition cc =
+            system.capi.World.BlockAccessor.GetClimateAt(system.capi.World.Player.Entity.Pos.AsBlockPos);
 
         string temperature = tempScale switch
         {
@@ -169,7 +172,7 @@ public class StatusHudWeatherRenderer : StatusHudRenderer
 
     public void SetText(string value)
     {
-        text.Set(value);
+        text.SetText(value);
     }
 
     protected override void Update()

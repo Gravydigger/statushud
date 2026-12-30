@@ -19,14 +19,16 @@ public class StatusHudCompassElement : StatusHudElement
         compassBearing = "relative";
 
         // Config error checking
-        if (!ElementOptionList.Any(str => str.Contains(compassBearing)))
+        if (!ElementOptionArray.Any(str => str.Contains(compassBearing)))
         {
-            system.capi.Logger.Warning(StatusHudSystem.PrintModName("[{0}] {1} is not a valid value for compassBearing. Defaulting to relative"), Name,
+            system.capi.Logger.Warning(
+                StatusHudSystem.PrintModName(
+                    "[{0}] {1} is not a valid value for compassBearing. Defaulting to relative"), Name,
                 compassBearing);
         }
     }
 
-    public sealed override string[] ElementOptionList => ["relative", "absolute"];
+    public sealed override string[] ElementOptionArray => ["relative", "absolute"];
     public override string ElementName => Name;
     public override string ElementOption => compassBearing;
 
@@ -37,7 +39,7 @@ public class StatusHudCompassElement : StatusHudElement
 
     public override void ConfigOptions(string value)
     {
-        foreach (string option in ElementOptionList)
+        foreach (string option in ElementOptionArray)
         {
             if (option == value)
             {
@@ -81,8 +83,9 @@ public class StatusHudCompassRenderer : StatusHudRenderer
 
     protected override void Render()
     {
-        int direction = (Modulo((int)Math.Round(-system.capi.World.Player.CameraYaw * GameMath.RAD2DEG), 360) + 180) % 360;
-        text.Set(direction + "°");
+        int direction = (Modulo((int)Math.Round(-system.capi.World.Player.CameraYaw * GameMath.RAD2DEG), 360) + 180) %
+                        360;
+        text.SetText(direction + "°");
 
         system.capi.Render.RenderTexture(system.textures.TexturesDict["compass"].TextureId, x, y, w, h);
 
