@@ -13,7 +13,8 @@ public sealed class StatusHudArmourElement : StatusHudElement
     // https://github.com/anegostudios/vssurvivalmod/blob/fc813681645e5cf2b87d095624b11f3705ba98fa/Systems/WearableStats.cs#L176-L190
     private const int armourOffset = 12;
 
-    public readonly int[] durability = [0, 0, 0];
+    public readonly int[] curDurability = [0, 0, 0];
+    public readonly int[] maxDurability = [0, 0, 0];
 
     private readonly StatusHudArmourRenderer renderer;
 
@@ -49,7 +50,8 @@ public sealed class StatusHudArmourElement : StatusHudElement
 
             if (slot == null || slot.Empty)
             {
-                durability[i] = 0;
+                curDurability[i] = 0;
+                maxDurability[i] = 0;
                 continue;
             }
 
@@ -58,7 +60,8 @@ public sealed class StatusHudArmourElement : StatusHudElement
 
             if (wearableStats == null || !wearableStats.IsArmorType(slot))
             {
-                durability[i] = 0;
+                curDurability[i] = 0;
+                maxDurability[i] = 0;
                 continue;
             }
 
@@ -67,13 +70,15 @@ public sealed class StatusHudArmourElement : StatusHudElement
             // For cases like the night vision mask, where the armour has no durability.
             if (max <= 0)
             {
-                durability[i] = 0;
+                curDurability[i] = 0;
+                maxDurability[i] = 0;
                 continue;
             }
 
-            durability[i] = slot.Itemstack.Collectible.GetRemainingDurability(slot.Itemstack);
+            curDurability[i] = slot.Itemstack.Collectible.GetRemainingDurability(slot.Itemstack);
+            maxDurability[i] = max;
 
-            average += durability[i] / (float)max;
+            average += curDurability[i] / (float)max;
             count++;
         }
 
@@ -124,12 +129,8 @@ public class StatusHudArmourRenderer : StatusHudRenderer
 
     protected override void Render()
     {
-        int headDurability = element.durability[0];
-        int chestDurability = element.durability[1];
-        int legsDurability = element.durability[2];
-
-        // Just show the basic armour if nothing is active.
-        if (headDurability + chestDurability + legsDurability <= 0)
+        // Just show the basic armour if nothing is active, or everything is broken.
+        if (element.curDurability[0] + element.curDurability[1] + element.curDurability[2] <= 0)
         {
             if (showHidden)
             {
@@ -140,45 +141,55 @@ public class StatusHudArmourRenderer : StatusHudRenderer
 
         double iconSize = GuiElement.scaled(StatusHudSystem.IconSize * system.Config.elementScale);
 
-        // Helmet.
-        double helmOffset = iconSize / 1.75;
-        if (headDurability > 0)
+        for (int i = 0; i < 3; i++)
         {
-            system.capi.Render.RenderTexture(system.textures.TexturesDict["armour_helm"].TextureId, x,
-                y - helmOffset,
-                w, h);
-        }
-        else
-        {
-            if (showHidden)
+            string armourPiece;
+            double yOffset;
+
+            switch (i)
             {
-                RenderHidden(system.textures.TexturesDict["armour_helm"].TextureId, yOffset: -helmOffset);
+                case 0:
+                    armourPiece = "helmet";
+                    yOffset = -(iconSize / 1.75);
+                    break;
+                case 1:
+                    armourPiece = "chestplate";
+                    yOffset = 0;
+                    break;
+                case 2:
+                    armourPiece = "leggings";
+                    yOffset = iconSize / 2.5;
+                    break;
+                default:
+                    throw new IndexOutOfRangeException();
             }
-        }
-        //Chestplate.
-        if (chestDurability > 0)
-        {
-            system.capi.Render.RenderTexture(system.textures.TexturesDict["armour_chestplate"].TextureId, x, y, w, h);
-        }
-        else
-        {
-            if (showHidden)
+
+            int curDurability = element.curDurability[i];
+
+            if (curDurability > 0)
             {
-                RenderHidden(system.textures.TexturesDict["armour_chestplate"].TextureId);
+                float maxDurability = element.maxDurability[i];
+                float condition = curDurability / maxDurability;
+
+                string conditionStr = condition switch
+                {
+                    <= 0.33f => "broken",
+                    <= 0.66f => "damaged",
+                    _ => "good"
+                };
+
+                system.capi.Render.RenderTexture(
+                    system.textures.TexturesDict[$"armour_{conditionStr}_{armourPiece}"].TextureId, x,
+                    y + yOffset,
+                    w, h);
             }
-        }
-        // Leggings.
-        double legsOffset = iconSize / 2.5;
-        if (legsDurability > 0)
-        {
-            system.capi.Render.RenderTexture(system.textures.TexturesDict["armour_leggings"].TextureId, x,
-                y + legsOffset, w, h);
-        }
-        else
-        {
-            if (showHidden)
+            else
             {
-                RenderHidden(system.textures.TexturesDict["armour_leggings"].TextureId, yOffset: legsOffset);
+                if (showHidden)
+                {
+                    RenderHidden(system.textures.TexturesDict[$"armour_good_{armourPiece}"].TextureId,
+                        yOffset: yOffset);
+                }
             }
         }
     }
