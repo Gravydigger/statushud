@@ -9,25 +9,18 @@ public sealed class StatusHudArmourElement : StatusHudElement
 {
     public const string Name = "armour";
 
-    // Hard-coded.
-    // https://github.com/anegostudios/vssurvivalmod/blob/master/Systems/WearableStats.cs#L135-L152
-    private static readonly int[] Slots =
-    [
-        12, // Head.
-        13, // Body.
-        14 // Legs.
-    ];
+    // Hard-coded. From index 12 to 14.
+    // https://github.com/anegostudios/vssurvivalmod/blob/fc813681645e5cf2b87d095624b11f3705ba98fa/Systems/WearableStats.cs#L176-L190
+    private const int armourOffset = 12;
+
+    public readonly int[] durability = [0, 0, 0];
 
     private readonly StatusHudArmourRenderer renderer;
-
-    public bool active;
 
     public StatusHudArmourElement(StatusHudSystem system) : base(system)
     {
         renderer = new StatusHudArmourRenderer(this.system, this);
         this.system.capi.Event.RegisterRenderer(renderer, EnumRenderStage.Ortho);
-
-        active = false;
     }
 
     public override string ElementName => Name;
@@ -50,37 +43,49 @@ public sealed class StatusHudArmourElement : StatusHudElement
         int count = 0;
         float average = 0;
 
-        foreach (int i in Slots)
+        for (int i = 0; i < 3; i++)
         {
-            ItemSlot slot = inventory[i];
+            ItemSlot slot = inventory[i + armourOffset];
 
-            if (slot.Empty) continue;
+            if (slot == null || slot.Empty)
+            {
+                durability[i] = 0;
+                continue;
+            }
 
             IWearableStatsSupplier wearableStats =
                 slot.Itemstack.Collectible.GetCollectibleInterface<IWearableStatsSupplier>();
 
-            if (wearableStats == null || !wearableStats.IsArmorType(slot)) continue;
+            if (wearableStats == null || !wearableStats.IsArmorType(slot))
+            {
+                durability[i] = 0;
+                continue;
+            }
 
             int max = slot.Itemstack.Collectible.GetMaxDurability(slot.Itemstack);
 
             // For cases like the night vision mask, where the armour has no durability.
-            if (max <= 0) continue;
+            if (max <= 0)
+            {
+                durability[i] = 0;
+                continue;
+            }
 
-            average += slot.Itemstack.Collectible.GetRemainingDurability(slot.Itemstack) / (float)max;
+            durability[i] = slot.Itemstack.Collectible.GetRemainingDurability(slot.Itemstack);
+
+            average += durability[i] / (float)max;
             count++;
         }
 
         if (count == 0)
         {
             renderer.SetText("");
-            active = false;
             return;
         }
 
         average /= count;
 
         renderer.SetText((int)Math.Round(average * 100, 0) + "%");
-        active = true;
     }
 
     public override void Dispose()
@@ -119,7 +124,12 @@ public class StatusHudArmourRenderer : StatusHudRenderer
 
     protected override void Render()
     {
-        if (!element.active)
+        int headDurability = element.durability[0];
+        int chestDurability = element.durability[1];
+        int legsDurability = element.durability[2];
+
+        // Just show the basic armour if nothing is active.
+        if (headDurability + chestDurability + legsDurability <= 0)
         {
             if (showHidden)
             {
@@ -128,7 +138,49 @@ public class StatusHudArmourRenderer : StatusHudRenderer
             return;
         }
 
-        system.capi.Render.RenderTexture(system.textures.TexturesDict["armour"].TextureId, x, y, w, h);
+        double iconSize = GuiElement.scaled(StatusHudSystem.IconSize * system.Config.elementScale);
+
+        // Helmet.
+        double helmOffset = iconSize / 1.75;
+        if (headDurability > 0)
+        {
+            system.capi.Render.RenderTexture(system.textures.TexturesDict["armour_helm"].TextureId, x,
+                y - helmOffset,
+                w, h);
+        }
+        else
+        {
+            if (showHidden)
+            {
+                RenderHidden(system.textures.TexturesDict["armour_helm"].TextureId, yOffset: -helmOffset);
+            }
+        }
+        //Chestplate.
+        if (chestDurability > 0)
+        {
+            system.capi.Render.RenderTexture(system.textures.TexturesDict["armour_chestplate"].TextureId, x, y, w, h);
+        }
+        else
+        {
+            if (showHidden)
+            {
+                RenderHidden(system.textures.TexturesDict["armour_chestplate"].TextureId);
+            }
+        }
+        // Leggings.
+        double legsOffset = iconSize / 2.5;
+        if (legsDurability > 0)
+        {
+            system.capi.Render.RenderTexture(system.textures.TexturesDict["armour_leggings"].TextureId, x,
+                y + legsOffset, w, h);
+        }
+        else
+        {
+            if (showHidden)
+            {
+                RenderHidden(system.textures.TexturesDict["armour_leggings"].TextureId, yOffset: legsOffset);
+            }
+        }
     }
 
     public override void Dispose()
