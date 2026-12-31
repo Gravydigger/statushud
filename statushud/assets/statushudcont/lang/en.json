@@ -47,6 +47,8 @@
   "statushudcont.compass-opt-2": "Absolute",
   "statushudcont.date-name": "Date",
   "statushudcont.date-desc": "The 'Date' element displays the current date and an icon for the current season.",
+  "statushudcont.days_elapsed-name": "Days Elapsed",
+  "statushudcont.days_elapsed-desc": "The 'Days Elapsed' element displays how many days have elapsed since the creation of the world.",
   "statushudcont.distance-name": "Distance",
   "statushudcont.distance-desc": "The 'Distance' element displays the distance from where you are, to where you are looking at as X, Y, and Z.",
   "statushudcont.durability-name": "Durability",
