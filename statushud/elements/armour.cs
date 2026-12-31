@@ -193,10 +193,4 @@ public class StatusHudArmourRenderer : StatusHudRenderer
             }
         }
     }
-
-    public override void Dispose()
-    {
-        base.Dispose();
-        text.Dispose();
-    }
 }

@@ -125,10 +125,4 @@ public class StatusHudCompassRenderer : StatusHudRenderer
     {
         return (n % m + m) % m;
     }
-
-    public override void Dispose()
-    {
-        base.Dispose();
-        text.Dispose();
-    }
 }

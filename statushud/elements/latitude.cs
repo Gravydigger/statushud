@@ -73,10 +73,4 @@ public class StatusHudLatitudeRenderer : StatusHudRenderer
             y + GuiElement.scaled(element.needleOffset), w,
             h);
     }
-
-    public override void Dispose()
-    {
-        base.Dispose();
-        text.Dispose();
-    }
 }

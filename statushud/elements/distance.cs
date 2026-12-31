@@ -106,10 +106,4 @@ public class StatusHudDistanceRenderer : StatusHudRenderer
 
         system.capi.Render.RenderTexture(system.textures.TexturesDict["distance"].TextureId, x, y, w, h);
     }
-
-    public override void Dispose()
-    {
-        base.Dispose();
-        text.Dispose();
-    }
 }

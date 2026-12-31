@@ -92,10 +92,4 @@ public class StatusHudPitchRenderer : StatusHudRenderer
     {
         return (n % m + m) % m;
     }
-
-    public override void Dispose()
-    {
-        base.Dispose();
-        text.Dispose();
-    }
 }

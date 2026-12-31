@@ -166,10 +166,4 @@ public class StatusHudTempstormRenderer : StatusHudRenderer
 
         system.capi.Render.RenderTexture(element.textureId, x, y, w, h);
     }
-
-    public override void Dispose()
-    {
-        base.Dispose();
-        text.Dispose();
-    }
 }

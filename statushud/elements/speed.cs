@@ -64,10 +64,4 @@ public class StatusHudSpeedRenderer : StatusHudRenderer
                 .InvariantCulture));
         system.capi.Render.RenderTexture(system.textures.TexturesDict["speed"].TextureId, x, y, w, h);
     }
-
-    public override void Dispose()
-    {
-        base.Dispose();
-        text.Dispose();
-    }
 }

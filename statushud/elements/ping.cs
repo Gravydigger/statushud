@@ -87,10 +87,4 @@ public class StatusHudPingRenderer : StatusHudRenderer
                 break;
         }
     }
-
-    public override void Dispose()
-    {
-        base.Dispose();
-        text.Dispose();
-    }
 }

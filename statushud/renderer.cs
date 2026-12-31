@@ -50,7 +50,6 @@ public abstract class StatusHudRenderer : IRenderer
         showHidden = system.Config.showHidden;
 
         pos = new StatusHudPos();
-        text = new StatusHudText(system.capi, "", system.Config);
 
         MeshData quadMesh = QuadMeshUtil.GetQuad();
 
@@ -122,6 +121,7 @@ public abstract class StatusHudRenderer : IRenderer
     {
         pingMesh.Dispose();
         hiddenMesh.Dispose();
+        text?.Dispose();
         GC.SuppressFinalize(this);
     }
 
