@@ -49,6 +49,12 @@ public class StatusHudSystem : ModSystem
     {
         string elementId = $"{modDomain}.{elementName}";
 
+        if (ElementTypes.ContainsKey(elementId))
+        {
+            capi.Logger.Debug(PrintModName($"Tried to add an already existing element {elementName} from {modDomain}"));
+            return;
+        }
+
         ModdedElementsStore.Add(elementId, (elementName, eventName, modDomain, optionArray, optionIndex));
         ElementTypes.Add(elementId, typeof(StatusHudModStubElement));
 
@@ -152,10 +158,11 @@ public class StatusHudSystem : ModSystem
         if (element == null) return null;
 
         // Remove any other element of the same name.
-        foreach (StatusHudElement elementVal in elements.Values.Where(elementVal =>
-                     elementVal.ElementName == element.ElementName))
+        foreach (var elementPair in elements.Where(elementVal =>
+                     elementVal.Value.ElementName == element.ElementName))
         {
-            elementVal.Dispose();
+            elementPair.Value.Dispose();
+            elements.Remove(elementPair.Key);
         }
 
         elements.Add(elementId, element);
