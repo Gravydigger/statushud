@@ -61,6 +61,8 @@
   "statushudcont.light-desc": "The 'Light' element displays the targeted block's light level. If no block is being targeted, it is hidden.",
   "statushudcont.ping-name": "Ping",
   "statushudcont.ping-desc": "The 'Ping' element displays your current ping to the server.",
+  "statushudcont.pitch-name": "Pitch",
+  "statushudcont.pitch-desc": "The 'Pitch' element displays your player's pitch (in degrees).",
   "statushudcont.players-name": "Players",
   "statushudcont.players-desc": "The 'Players' element displays the number of players currently online.",
   "statushudcont.riftactivity-name": "Rift Activity",

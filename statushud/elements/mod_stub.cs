@@ -51,7 +51,7 @@ public class StatusHudModStubElement : StatusHudElement
         }
 
         // We might not want to create a full element, like in configgui.cs.
-        // In this case, return before making other unneeded items. 
+        // In this case, return before making other unneeded items.
         if (probe) return;
 
         renderer = new StatusHudModStubRenderer(this.system, this, eventName);

@@ -19,11 +19,12 @@ _Status HUD Continued_ offers a collection of various elements to display on the
 - **`Date`**: displays the current date (e.g. `1 Jul`) and an icon for the current season (sprout for spring, sun for summer, leaf for autumn, and snowflake for winter);
 - **`Distance`**: displays the distance between you and the block you are looking at in X, Y, and Z coordinates;
 - **`Durability`**: displays the selected item's remaining durability. If the item does not have durability, it is hidden;
-- **`Health`**: display's the players current and maximum health points;
-- **`Hunger`**: display's the players current and maximum satiety;
+- **`Health`**: display's the player's current and maximum health points;
+- **`Hunger`**: display's the player's current and maximum satiety;
 - **`Latitude`**: displays the player's current latitude (in degrees);
 - **`Light`**: element displays the hovered block's light level. If no block is being hovered over, it is hidden;
 - **`Ping`**: displays your server ping in milliseconds. If you are on singleplayer, this element is hidden;
+- **`Pitch`**: displays the player's pitch (in degrees);
 - **`Players`**: displays the number of players currently online;
 - **`Rift Activity`**: displays the number of hours until the next change in activity, and changes icons depending on the current activity. If rifts are turned off, this element is hidden. When adding this element to the HUD, a reload may be required;
 - **`Room`**: displays a house icon when the player is inside a room (house for large room, cabin for small room or cellar), and a sun icon above when inside a greenhouse. If the player is outside, this element is hidden;

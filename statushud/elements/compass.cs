@@ -94,7 +94,7 @@ public class StatusHudCompassRenderer : StatusHudRenderer
         prog.Uniform("extraGlow", 0);
         prog.Uniform("applyColor", 0);
         prog.Uniform("noTexture", 0f);
-        prog.BindTexture2D("tex2d", system.textures.TexturesDict["compass_needle"].TextureId, 0);
+        prog.BindTexture2D("tex2d", system.textures.TexturesDict["rotate_needle"].TextureId, 0);
 
         float angle = system.capi.World.Player.CameraYaw;
 
