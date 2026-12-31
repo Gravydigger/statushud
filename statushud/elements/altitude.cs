@@ -73,7 +73,7 @@ public class StatusHudAltitudeRenderer : StatusHudRenderer
     protected override void Render()
     {
         system.capi.Render.RenderTexture(system.textures.TexturesDict["altitude"].TextureId, x, y, w, h);
-        system.capi.Render.RenderTexture(system.textures.TexturesDict["altitude_needle"].TextureId, x,
+        system.capi.Render.RenderTexture(system.textures.TexturesDict["vert_needle"].TextureId, x,
             y + GuiElement.scaled(element.needleOffset), w,
             h);
     }
