@@ -93,10 +93,4 @@ public class StatusHudWetRenderer : StatusHudRenderer
 
         system.capi.Render.RenderTexture(system.textures.TexturesDict["wet"].TextureId, x, y, w, h);
     }
-
-    public override void Dispose()
-    {
-        base.Dispose();
-        text.Dispose();
-    }
 }

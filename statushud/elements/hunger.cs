@@ -70,10 +70,4 @@ public class StatusHudHungerRenderer : StatusHudRenderer
     {
         system.capi.Render.RenderTexture(system.textures.TexturesDict["hunger"].TextureId, x, y, w, h);
     }
-
-    public override void Dispose()
-    {
-        base.Dispose();
-        text.Dispose();
-    }
 }

@@ -103,10 +103,4 @@ public class StatusHudStabilityRenderer : StatusHudRenderer
 
         system.capi.Render.RenderTexture(system.textures.TexturesDict["stability"].TextureId, x, y, w, h);
     }
-
-    public override void Dispose()
-    {
-        base.Dispose();
-        text.Dispose();
-    }
 }

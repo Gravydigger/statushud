@@ -48,7 +48,8 @@ public class StatusHudDaysElapsedElement : StatusHudElement
 
 public class StatusHudDaysElapsedRenderer : StatusHudRenderer
 {
-    public StatusHudDaysElapsedRenderer(StatusHudSystem system, StatusHudDaysElapsedElement elapsedElement) : base(system)
+    public StatusHudDaysElapsedRenderer(StatusHudSystem system, StatusHudDaysElapsedElement elapsedElement) :
+        base(system)
     {
         text = new StatusHudText(this.system.capi, elapsedElement.GetTextKey(), system.Config);
     }
@@ -72,11 +73,5 @@ public class StatusHudDaysElapsedRenderer : StatusHudRenderer
     protected override void Render()
     {
         system.capi.Render.RenderTexture(system.textures.TexturesDict["calendar"].TextureId, x, y, w, h);
-    }
-
-    public override void Dispose()
-    {
-        base.Dispose();
-        text.Dispose();
     }
 }

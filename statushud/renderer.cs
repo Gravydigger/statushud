@@ -50,7 +50,6 @@ public abstract class StatusHudRenderer : IRenderer
         showHidden = system.Config.showHidden;
 
         pos = new StatusHudPos();
-        text = new StatusHudText(system.capi, "", system.Config);
 
         MeshData quadMesh = QuadMeshUtil.GetQuad();
 
@@ -122,6 +121,7 @@ public abstract class StatusHudRenderer : IRenderer
     {
         pingMesh.Dispose();
         hiddenMesh.Dispose();
+        text?.Dispose();
         GC.SuppressFinalize(this);
     }
 
@@ -184,7 +184,8 @@ public abstract class StatusHudRenderer : IRenderer
         return pos.horizAlign switch
         {
             StatusHudPos.HorizAlign.Left => (float)GuiElement.scaled(pos.x),
-            StatusHudPos.HorizAlign.Center => (float)(system.capi.Render.FrameWidth / 2f - w / 2f + GuiElement.scaled(pos.x)),
+            StatusHudPos.HorizAlign.Center => (float)(system.capi.Render.FrameWidth / 2f - w / 2f +
+                                                      GuiElement.scaled(pos.x)),
             StatusHudPos.HorizAlign.Right => (float)(system.capi.Render.FrameWidth - w - GuiElement.scaled(pos.x)),
             _ => 0
         };
@@ -195,7 +196,8 @@ public abstract class StatusHudRenderer : IRenderer
         return pos.vertAlign switch
         {
             StatusHudPos.VertAlign.Top => (float)GuiElement.scaled(pos.y),
-            StatusHudPos.VertAlign.Middle => (float)(system.capi.Render.FrameHeight / 2f - h / 2f + GuiElement.scaled(pos.y)),
+            StatusHudPos.VertAlign.Middle => (float)(system.capi.Render.FrameHeight / 2f - h / 2f +
+                                                     GuiElement.scaled(pos.y)),
             StatusHudPos.VertAlign.Bottom => (float)(system.capi.Render.FrameHeight - h - GuiElement.scaled(pos.y)),
             _ => 0
         };
@@ -211,7 +213,7 @@ public abstract class StatusHudRenderer : IRenderer
         return (float)GuiElement.scaled(StatusHudSystem.IconSize * system.Config.elementScale);
     }
 
-    protected void RenderHidden(int textureId)
+    protected void RenderHidden(int textureId, double xOffset = 0, double yOffset = 0)
     {
         IShaderProgram prog = system.capi.Render.GetEngineShader(EnumShaderProgram.Gui);
         prog.Uniform("rgbaIn", HiddenRgba);
@@ -222,6 +224,7 @@ public abstract class StatusHudRenderer : IRenderer
 
         hiddenMatrix.Set(system.capi.Render.CurrentModelviewMatrix)
             .Translate(x + w / 2f, y + h / 2f, 50)
+            .Translate(xOffset, yOffset, 0)
             .Scale(w, h, 0)
             .Scale(0.5f, 0.5f, 0);
 

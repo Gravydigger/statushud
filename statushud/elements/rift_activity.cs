@@ -168,10 +168,4 @@ public class StatusHudRiftActivityRenderer : StatusHudRenderer
             RenderHidden(system.textures.TexturesDict["rift_calm"].TextureId);
         }
     }
-
-    public override void Dispose()
-    {
-        base.Dispose();
-        text.Dispose();
-    }
 }
