@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
@@ -73,12 +74,16 @@ public sealed class StatusHudArmourElement : StatusHudElement
             maxDurability[i] = max;
         }
 
-        renderer.SetText(EmptyIfZero(curDurability[0]), EmptyIfZero(curDurability[1]), EmptyIfZero(curDurability[2]));
+        renderer.SetText(ToPercent(curDurability[0], maxDurability[0]),
+            ToPercent(curDurability[1], maxDurability[1]),
+            ToPercent(curDurability[2], maxDurability[2]));
     }
 
-    private static string EmptyIfZero(int number)
+    private static string ToPercent(int num, int dem)
     {
-        return number > 0 ? $"{number}" : "";
+        if (num <= 0 || dem <= 0) return "";
+        string value = Math.Round(num / (float)dem*100).ToString(CultureInfo.InvariantCulture);
+        return $"{value}%";
     }
 
     public override void Dispose()
@@ -97,7 +102,9 @@ public class StatusHudArmourRenderer : StatusHudRenderer
     private readonly StatusHudText helmetText;
     private readonly StatusHudText leggingsText;
     private bool UpdatedOnce;
+    private double helmXOffset;
     private double helmYOffset;
+    private double legsXOffset;
     private double legsYOffset;
 
     public StatusHudArmourRenderer(StatusHudSystem system, StatusHudArmourElement element) : base(system)
@@ -110,9 +117,18 @@ public class StatusHudArmourRenderer : StatusHudRenderer
 
     public override void Reload()
     {
-        helmetText.ReloadText(AddPosOffset(pos, 0, (int)(helmYOffset * helmYTextOffset)));
+        if (pos.textAlign is StatusHudPos.TextAlign.Left or StatusHudPos.TextAlign.Right)
+        {
+            helmetText.ReloadText(AddPosOffset(pos, 0, (int)(helmYOffset * helmYTextOffset)));
+            leggingsText.ReloadText(AddPosOffset(pos, 0, (int)legsYOffset));
+        }
+        else
+        {
+            helmetText.ReloadText(AddPosOffset(pos, (int)helmXOffset, 0));
+            leggingsText.ReloadText(AddPosOffset(pos, (int)legsXOffset, 0));
+        }
+
         chestplateText.ReloadText(pos);
-        leggingsText.ReloadText(AddPosOffset(pos, 0, (int)legsYOffset));
     }
 
     public void SetText(string allText)
@@ -132,15 +148,26 @@ public class StatusHudArmourRenderer : StatusHudRenderer
         base.Update();
 
         double iconSize = GuiElement.scaled(StatusHudSystem.IconSize * system.Config.elementScale);
+        helmXOffset = -iconSize;
         helmYOffset = -(iconSize / 1.75);
+        legsXOffset = iconSize;
         legsYOffset = iconSize / 2.25;
 
-        helmetText.SetPos(AddPosOffset(pos, 0, (int)(helmYOffset * helmYTextOffset)));
+        if (pos.textAlign is StatusHudPos.TextAlign.Left or StatusHudPos.TextAlign.Right)
+        {
+            helmetText.SetPos(AddPosOffset(pos, 0, (int)(helmYOffset * helmYTextOffset)));
+            leggingsText.SetPos(AddPosOffset(pos, 0, (int)legsYOffset));
+        }
+        else
+        {
+            helmetText.SetPos(AddPosOffset(pos, (int)helmXOffset, 0));
+            leggingsText.SetPos(AddPosOffset(pos, (int)legsXOffset, 0));
+        }
+
         chestplateText.SetPos(pos);
-        leggingsText.SetPos(AddPosOffset(pos, 0, (int)legsYOffset));
     }
 
-    private StatusHudPos AddPosOffset(StatusHudPos originalPos, int xOffset, int yOffset)
+    private static StatusHudPos AddPosOffset(StatusHudPos originalPos, int xOffset, int yOffset)
     {
         StatusHudPos updatedPos = originalPos.DeepCopy();
 
@@ -172,20 +199,24 @@ public class StatusHudArmourRenderer : StatusHudRenderer
         {
             string armourPiece;
             double yOffset;
+            double xOffset;
 
             switch (i)
             {
                 case 0:
                     armourPiece = "helmet";
                     yOffset = helmYOffset;
+                    xOffset = helmXOffset;
                     break;
                 case 1:
                     armourPiece = "chestplate";
                     yOffset = 0;
+                    xOffset = 0;
                     break;
                 case 2:
                     armourPiece = "leggings";
                     yOffset = legsYOffset;
+                    xOffset = legsXOffset;
                     break;
                 default:
                     throw new IndexOutOfRangeException();
@@ -205,17 +236,32 @@ public class StatusHudArmourRenderer : StatusHudRenderer
                     _ => "good"
                 };
 
-                system.capi.Render.RenderTexture(
-                    system.textures.TexturesDict[$"armour_{conditionStr}_{armourPiece}"].TextureId, x,
-                    y + yOffset,
-                    w, h);
+                if (pos.textAlign is StatusHudPos.TextAlign.Left or StatusHudPos.TextAlign.Right)
+                {
+                    system.capi.Render.RenderTexture(
+                        system.textures.TexturesDict[$"armour_{conditionStr}_{armourPiece}"].TextureId,
+                        x, y + yOffset, w, h);
+                }
+                else
+                {
+                    system.capi.Render.RenderTexture(
+                        system.textures.TexturesDict[$"armour_{conditionStr}_{armourPiece}"].TextureId,
+                        x + xOffset, y, w, h);
+                }
             }
             else
             {
-                if (showHidden)
+                if (!showHidden) continue;
+
+                if (pos.textAlign is StatusHudPos.TextAlign.Left or StatusHudPos.TextAlign.Right)
                 {
                     RenderHidden(system.textures.TexturesDict[$"armour_good_{armourPiece}"].TextureId,
-                        yOffset: yOffset);
+                        0, yOffset);
+                }
+                else
+                {
+                    RenderHidden(system.textures.TexturesDict[$"armour_good_{armourPiece}"].TextureId,
+                        xOffset);
                 }
             }
         }
