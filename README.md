@@ -13,7 +13,7 @@ You can find either the latest version on the [Vintage Story Mod DB](https://mod
 _Status HUD Continued_ offers a collection of various elements to display on the HUD. The available elements are:
 
 - **`Altitude`**: displays the player's current height (in meters) in relation to sea level;
-- **`Armour`**: displays the equipped armour's average durability (in %). If no armour is equipped, it is hidden;
+- **`Armour`**: displays each equipped armour's average durability (in %). Also shows the degradation of the armour in the icon. If no armour is equipped, it is hidden;
 - **`Body heat`**: displays the player's current deviation in body heat. If it is at normal body temperature (37°C), this element is hidden;
 - **`Compass`**: displays the player's facing direction (in degrees) in relation to North;
 - **`Date`**: displays the current date (e.g. `1 Jul`) and an icon for the current season (sprout for spring, sun for summer, leaf for autumn, and snowflake for winter);
@@ -44,7 +44,7 @@ _Status HUD Continued_ offers a collection of various elements to display on the
 As I work on maintaining this mod, there are a few goals that I wish to achieve to improve this mod further. These aren't guarantees, but ideally features I'd like to have within the mod:
 - ~~Replace chat commands with a native GUI~~ ✅ Done as of 3.0.0
 - ~~Add support for multiple languages~~ ✅ Done as of 3.2.0
-- ~~Set native GUI to correcly scale with varying GUI scales~~ ✅ Done as of 4.0.0
+- ~~Set native GUI to correctly scale with varying GUI scales~~ ✅ Done as of 4.0.0
 - ~~Change element text orientation in relation to icon~~ ✅ Done as of 4.0.0
 - ~~Allow running elements from other mods~~ ✅ Done as of 4.0.0
 
@@ -74,10 +74,10 @@ As I work on maintaining this mod, there are a few goals that I wish to achieve 
   - Don't forget to replace the text in `"lang-authors"` with your name!
 - Rename the file to `[language code].json` (e.g. `es-es.json` for Spanish)
 - Place the language file under `mylangpack/assets/statushudcont/lang/`
-- When you next launch Vintage Story, make sure that your mod is enabled in the _Mod Manager_. Your translation should now be displayed if Vintage Story is set to that language. Congratulations, you have created an translation mod!
+- When you next launch Vintage Story, make sure that your mod is enabled in the _Mod Manager_. Your translation should now be displayed if Vintage Story is set to that language. Congratulations, you have created a translation mod!
 - **Notes:**
   - Any missing entries will default back to the English Translation.
-  - Feel free to send me your translation for your language as a [Github Issue](https://github.com/Gravydigger/statushud/issues) if you want to add it to _Status Hud Continued_.
+  - Feel free to send me your translation for your language as a [GitHub Issue](https://github.com/Gravydigger/statushud/issues) if you want to add it to _Status Hud Continued_.
 
 ### Creating Your Own Custom Elements
 Check out the [Status HUD Example Element](https://github.com/Gravydigger/statushud-element-example) for documentation and an example element.
