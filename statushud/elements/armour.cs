@@ -36,13 +36,7 @@ public sealed class StatusHudArmourElement : StatusHudElement
         IInventory inventory =
             system.capi.World.Player.InventoryManager.GetOwnInventory(GlobalConstants.characterInvClassName);
 
-        if (inventory == null)
-        {
-            return;
-        }
-
-        int count = 0;
-        float average = 0;
+        if (inventory == null) return;
 
         for (int i = 0; i < 3; i++)
         {
@@ -77,20 +71,14 @@ public sealed class StatusHudArmourElement : StatusHudElement
 
             curDurability[i] = slot.Itemstack.Collectible.GetRemainingDurability(slot.Itemstack);
             maxDurability[i] = max;
-
-            average += curDurability[i] / (float)max;
-            count++;
         }
 
-        if (count == 0)
-        {
-            renderer.SetText("");
-            return;
-        }
+        renderer.SetText(EmptyIfZero(curDurability[0]), EmptyIfZero(curDurability[1]), EmptyIfZero(curDurability[2]));
+    }
 
-        average /= count;
-
-        renderer.SetText((int)Math.Round(average * 100, 0) + "%");
+    private static string EmptyIfZero(int number)
+    {
+        return number > 0 ? $"{number}" : "";
     }
 
     public override void Dispose()
@@ -103,32 +91,73 @@ public sealed class StatusHudArmourElement : StatusHudElement
 public class StatusHudArmourRenderer : StatusHudRenderer
 {
     private const string textKey = "shud-armour";
+    private const float helmYTextOffset = 0.75f;
+    private readonly StatusHudText chestplateText;
     private readonly StatusHudArmourElement element;
+    private readonly StatusHudText helmetText;
+    private readonly StatusHudText leggingsText;
+    private bool UpdatedOnce;
+    private double helmYOffset;
+    private double legsYOffset;
 
     public StatusHudArmourRenderer(StatusHudSystem system, StatusHudArmourElement element) : base(system)
     {
         this.element = element;
-        text = new StatusHudText(this.system.capi, textKey, system.Config);
+        helmetText = new StatusHudText(this.system.capi, textKey + "-helmet", system.Config);
+        chestplateText = new StatusHudText(this.system.capi, textKey + "-chest", system.Config);
+        leggingsText = new StatusHudText(this.system.capi, textKey + "-leggings", system.Config);
     }
 
     public override void Reload()
     {
-        text.ReloadText(pos);
+        helmetText.ReloadText(AddPosOffset(pos, 0, (int)(helmYOffset * helmYTextOffset)));
+        chestplateText.ReloadText(pos);
+        leggingsText.ReloadText(AddPosOffset(pos, 0, (int)legsYOffset));
     }
 
-    public void SetText(string value)
+    public void SetText(string allText)
     {
-        text.SetText(value);
+        SetText(allText, allText, allText);
+    }
+
+    public void SetText(string helmText, string chestText, string legsText)
+    {
+        helmetText.SetText(helmText);
+        chestplateText.SetText(chestText);
+        leggingsText.SetText(legsText);
     }
 
     protected override void Update()
     {
         base.Update();
-        text.SetPos(pos);
+
+        double iconSize = GuiElement.scaled(StatusHudSystem.IconSize * system.Config.elementScale);
+        helmYOffset = -(iconSize / 1.75);
+        legsYOffset = iconSize / 2.25;
+
+        helmetText.SetPos(AddPosOffset(pos, 0, (int)(helmYOffset * helmYTextOffset)));
+        chestplateText.SetPos(pos);
+        leggingsText.SetPos(AddPosOffset(pos, 0, (int)legsYOffset));
+    }
+
+    private StatusHudPos AddPosOffset(StatusHudPos originalPos, int xOffset, int yOffset)
+    {
+        StatusHudPos updatedPos = originalPos.DeepCopy();
+
+        updatedPos.x += xOffset;
+        updatedPos.y += yOffset;
+
+        return updatedPos;
     }
 
     protected override void Render()
     {
+        if (!UpdatedOnce)
+        {
+            UpdatedOnce = true;
+            Update();
+        }
+
         // Just show the basic armour if nothing is active, or everything is broken.
         if (element.curDurability[0] + element.curDurability[1] + element.curDurability[2] <= 0)
         {
@@ -139,8 +168,6 @@ public class StatusHudArmourRenderer : StatusHudRenderer
             return;
         }
 
-        double iconSize = GuiElement.scaled(StatusHudSystem.IconSize * system.Config.elementScale);
-
         for (int i = 0; i < 3; i++)
         {
             string armourPiece;
@@ -150,7 +177,7 @@ public class StatusHudArmourRenderer : StatusHudRenderer
             {
                 case 0:
                     armourPiece = "helmet";
-                    yOffset = -(iconSize / 1.75);
+                    yOffset = helmYOffset;
                     break;
                 case 1:
                     armourPiece = "chestplate";
@@ -158,7 +185,7 @@ public class StatusHudArmourRenderer : StatusHudRenderer
                     break;
                 case 2:
                     armourPiece = "leggings";
-                    yOffset = iconSize / 2.5;
+                    yOffset = legsYOffset;
                     break;
                 default:
                     throw new IndexOutOfRangeException();
@@ -192,5 +219,14 @@ public class StatusHudArmourRenderer : StatusHudRenderer
                 }
             }
         }
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+        helmetText.Dispose();
+        chestplateText.Dispose();
+        leggingsText.Dispose();
+        GC.SuppressFinalize(this);
     }
 }

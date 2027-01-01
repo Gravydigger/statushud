@@ -45,4 +45,19 @@ public class StatusHudPos
     {
         Set(pos.horizAlign, pos.x, pos.vertAlign, pos.y, pos.textAlign, pos.textAlignOffset);
     }
+
+    public StatusHudPos DeepCopy()
+    {
+        StatusHudPos copy = new()
+        {
+            horizAlign = horizAlign,
+            x = x,
+            vertAlign = vertAlign,
+            y = y,
+            textAlign = textAlign,
+            textAlignOffset = textAlignOffset
+        };
+
+        return copy;
+    }
 }
