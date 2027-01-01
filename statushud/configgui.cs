@@ -10,10 +10,8 @@ namespace statushud;
 
 public class StatusHudConfigGui : GuiDialog
 {
-    private readonly string[] elementIds = [.. StatusHudSystem.ElementTypes.Keys];
-
     private readonly StatusHudSystem system;
-    private readonly string[] translatedElementNames;
+    private readonly (string[], string[]) translatedElement;
 
     private readonly string[] translatedHudAlign = Enum.GetValues<HudAlign>()
         .Select(e => Lang.Get($"statushudcont:{e}"))
@@ -36,11 +34,19 @@ public class StatusHudConfigGui : GuiDialog
         scaled = RuntimeEnv.GUIScale;
         elementScaleChange = false;
 
-        selectedElementId = elementIds[0];
-        selectedElementIndex = 0;
-
-        translatedElementNames = elementIds.Select(key => Lang.Get($"statushudcont:{key}-name"))
+        string[] elementIds = [.. StatusHudSystem.ElementTypes.Keys];
+        var sortedElements = elementIds
+            .Select(key => KeyValuePair.Create(key, Lang.Get($"statushudcont:{key}-name")))
+            .OrderBy(pair => pair.Value, StringComparer.InvariantCulture)
             .ToArray();
+
+        // Element ID.
+        translatedElement.Item1 = [.. sortedElements.Select(p => p.Key)];
+        // Translated Name.
+        translatedElement.Item2 = [.. sortedElements.Select(p => p.Value)];
+
+        selectedElementIndex = 0;
+        selectedElementId = translatedElement.Item1[selectedElementIndex];
 
         ComposeDialog();
         ReloadGuiInputs(GetElementFromName(selectedElementId));
@@ -199,7 +205,7 @@ public class StatusHudConfigGui : GuiDialog
                     showHiddenButtonBounds, "shud-hidden")
                 .AddStaticText(Lang.Get("statushudcont:Edit Element"), CairoFont.ButtonText(),
                     EnumTextOrientation.Center, moveElementTextBounds)
-                .AddDropDown(elementIds, translatedElementNames, selectedElementIndex, OnElementChange,
+                .AddDropDown(translatedElement.Item1, translatedElement.Item2, selectedElementIndex, OnElementChange,
                     moveElementDropdownBounds)
                 .AddAutoSizeHoverText(Lang.Get($"statushudcont:{selectedElementId}-desc"), CairoFont.WhiteSmallText(),
                     tooltipLength,
@@ -396,9 +402,9 @@ public class StatusHudConfigGui : GuiDialog
     {
         selectedElementId = name;
 
-        for (int i = 0; i < elementIds.Length; i++)
+        for (int i = 0; i < translatedElement.Item1.Length; i++)
         {
-            if (elementIds[i] != name) continue;
+            if (translatedElement.Item1[i] != name) continue;
             selectedElementIndex = i;
             break;
         }
