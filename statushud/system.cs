@@ -293,8 +293,9 @@ public class StatusHudSystem : ModSystem
             StatusHudPos.TextAlign.Right, 0);
 
         // Temporary fix for https://github.com/Gravydigger/statushud/issues/28 & https://github.com/anegostudios/VintageStory-Issues/issues/7607
-        // SetPos(Set(NameToId(StatusHudRoomElement.Name)), StatusHudPos.HorizAlign.Center, -1 * (sideX + toolbarMidpoint + offset),
-        // StatusHudPos.VertAlign.Bottom, yOffset, StatusHudPos.TextAlign.Up, 0);
+        SetPos(Set(NameToId(StatusHudRoomElement.Name)), StatusHudPos.HorizAlign.Center,
+            -1 * (sideX + toolbarMidpoint + offset),
+            StatusHudPos.VertAlign.Bottom, yOffset, StatusHudPos.TextAlign.Up, 0);
 
         SetPos(Set(NameToId(StatusHudSleepElement.Name)), StatusHudPos.HorizAlign.Right, sideMinimapX + offset,
             StatusHudPos.VertAlign.Top, yOffset,
